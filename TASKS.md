@@ -53,7 +53,7 @@ A checked item has an implementation and local evidence. Open checks document mi
 - [x] Automated Python, model, browser, migration, mock SDR, backup, installer, updater and security checks. CI includes pinned actions, architecture-specific images, checksums, release notes, GHCR and Pages jobs.
 - [x] Review remaining high-severity base image findings for each architecture. [Native scans](https://github.com/Hennes617/ionwhistle/actions/runs/50886394245) match the 15 previously reviewed advisories on each architecture. Repeat scans in release jobs.
 - [x] Test anonymous GHCR pull and alpha maintenance with the revised host tools on Debian 13 ARM64 and Compose 2.26.1. Verify the backup ZIP and restore it.
-- [ ] Verify the stable channel anonymously after publication. Check both downloads, a fresh volume, update from alpha and rollback.
+- [x] Verified both stable downloads, public registry tags, a fresh Debian volume, restart, backup and restore, update from alpha and rollback. See [0.1.0 evidence](VERIFICATION.md).
 
 ## 20–21 · Evidence and handover
 
