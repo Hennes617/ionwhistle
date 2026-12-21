@@ -10,7 +10,7 @@ Ionwhistle is a self-hosted radio observatory for meteor scatter. Watch a weak r
 
 ![Overview with synthetic signals](docs/overview.png)
 
-[Observer’s guide and interactive demo](https://hennes617.github.io/ionwhistle/) · [Alpha release and SHA-256 files](https://github.com/Hennes617/ionwhistle/releases/tag/v0.1.0-alpha.2) · [Container images](https://github.com/Hennes617/ionwhistle/pkgs/container/ionwhistle)
+[Observer’s guide and interactive demo](https://ionwhistle.waldrand.dev/) · [Alpha release and SHA-256 files](https://github.com/Hennes617/ionwhistle/releases/tag/v0.1.0-alpha.2) · [Container images](https://github.com/Hennes617/ionwhistle/pkgs/container/ionwhistle)
 
 ## First observation
 
