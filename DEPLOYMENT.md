@@ -55,6 +55,10 @@ Release checksums protect against damaged downloads. They come from the same rel
 
 If startup fails, inspect `docker compose ps` and `docker compose logs --tail 60 station` locally. Never post raw logs or .env files. If Docker reports permission denied, check your Docker installation instead of making its socket world-writable. If the port is occupied, edit ION_PORT in .env and recreate the service. For low disk space check the host, VM volume and backup directory separately. An internet outage prevents downloads but existing containers can continue observing.
 
+## Upgrade from an alpha on Debian 13
+
+Compose 2.26 lacks the `run --pull` option used by the alpha maintenance scripts. In a clean checkout, review the release changes, then run `git fetch --tags` and `git switch --detach v0.1.0` to update both the scripts and Compose manifest. Keep the existing private .env and project name. Run `./scripts/backup.sh ../before-stable.zip` with an unused path, then `./scripts/update.sh`. The update also creates a rollback snapshot. Keep the old image installed.
+
 ## Published image
 
 For an isolated demo with Docker already installed, run the following command and browse to http://127.0.0.1:8080. It uses a dedicated volume, no USB device and no Docker socket. Choose an unused host port if 8080 is occupied.

@@ -4,7 +4,7 @@
 
 - First stable channel for synthetic observations, dashboard, event review, export and local archive operations. The maintenance scripts verify image checksums and support rollback.
 - Explore the bilingual [browser demo](https://ionwhistle.waldrand.dev/demo/) with real detector output from a fixed synthetic recording. History repeats this sample. Settings do not retune the recording. Edits are tab-local.
-- Existing alpha installations can run `./scripts/update.sh` after backing up. Use a dedicated volume for new installations.
+- Refresh the host scripts and Compose file together before upgrading from alpha on Debian 13. Compose 2.26 reads the offline maintenance policy from the manifest. Use a dedicated volume for new installations.
 - Live hardware, replay and classification remain experimental. No physical tuner or field accuracy claims. Bind to loopback and use trusted data. Review [remaining OS advisories](SECURITY.md).
 
 ## 0.1.0-alpha.2 · Observer controls

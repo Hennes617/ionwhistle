@@ -76,8 +76,6 @@ def maintenance(action, **kwargs):
         "--rm",
         "--no-deps",
         "-T",
-        "--pull",
-        "never",
         "station",
         "python",
         "maintenance.py",

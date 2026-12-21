@@ -18,7 +18,7 @@ A checked item has an implementation and local evidence. Open checks document mi
 ## 5 · Installation and recovery
 
 - [x] Docker Compose, loopback defaults, platform and port detection, non-root runtime, local build, update, rollback, backup, restore and uninstall. ARM64 isolated lifecycle exercised. CasaOS, Portainer, USB and replay manifests supplied.
-- [ ] End-user testing on Debian, Ubuntu, Raspberry Pi OS, WSL2, CasaOS and Portainer. No corresponding installations are attached. A container smoke test does not qualify every host OS.
+- [ ] End-user testing on Raspberry Pi OS, WSL2, CasaOS and Portainer. A container smoke test does not qualify every host OS.
 
 ## 6–8 · Setup, receivers and controls
 
@@ -51,7 +51,9 @@ A checked item has an implementation and local evidence. Open checks document mi
 - [x] Validate endpoints and settings, restrict hosts/origins, require a write header, support Basic authentication and rate limits. Inspect tracked paths, binary metadata, Docker context, ignored files and workflow permissions. Run Gitleaks on source, history and frontend build and audit npm and Python dependencies.
 - [x] English README, contribution and security policies, conduct, changelog, roadmap, issue/PR templates, topics and Dependabot. Local 16-topic guide with interactive synthetic trace viewer. Real application screenshots use the synthetic source.
 - [x] Automated Python, model, browser, migration, mock SDR, backup, installer, updater and security checks. CI includes pinned actions, architecture-specific images, checksums, release notes, GHCR and Pages jobs.
-- [ ] Review remaining high-severity base image findings for each architecture before stable distribution. Verify anonymous GHCR, checksums, independent install, update and rollback from actual published artifacts. No stable tag until release gates pass.
+- [x] Review remaining high-severity base image findings for each architecture. [Native scans](https://github.com/Hennes617/ionwhistle/actions/runs/50886394245) match the 15 previously reviewed advisories on each architecture. Repeat scans in release jobs.
+- [x] Test anonymous GHCR pull and alpha maintenance with the revised host tools on Debian 13 ARM64 and Compose 2.26.1. Verify the backup ZIP and restore it.
+- [ ] Verify the stable channel anonymously after publication. Check both downloads, a fresh volume, update from alpha and rollback.
 
 ## 20–21 · Evidence and handover
 

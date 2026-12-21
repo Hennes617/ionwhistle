@@ -70,3 +70,12 @@ def test_backup_never_overwrites_or_keeps_partial_files(tmp_path, monkeypatch):
     with pytest.raises(FileExistsError):
         station.backup(path)
     assert path.read_text() == "existing"
+
+
+def test_offline_maintenance_on_compose_226(monkeypatch):
+    commands = []
+    monkeypatch.setattr(station, "compose", lambda *args: commands.append(args))
+    station.maintenance("check")
+    assert commands[0][0] == "run"
+    assert "--pull" not in commands[0]
+    assert "pull_policy: never" in (station.ROOT / "compose.yaml").read_text()
