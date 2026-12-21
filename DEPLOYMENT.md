@@ -55,12 +55,12 @@ Release checksums protect against damaged downloads. They come from the same rel
 
 If startup fails, inspect `docker compose ps` and `docker compose logs --tail 60 station` locally. Never post raw logs or .env files. If Docker reports permission denied, check your Docker installation instead of making its socket world-writable. If the port is occupied, edit ION_PORT in .env and recreate the service. For low disk space check the host, VM volume and backup directory separately. An internet outage prevents downloads but existing containers can continue observing.
 
-## Experimental image
+## Published image
 
 For an isolated demo with Docker already installed, run the following command and browse to http://127.0.0.1:8080. It uses a dedicated volume, no USB device and no Docker socket. Choose an unused host port if 8080 is occupied.
 
 ```sh
-docker run --rm --init --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8080:8080 -v ionwhistle-preview:/app/data ghcr.io/hennes617/ionwhistle:0.1.0-alpha.2
+docker run --rm --init --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8080:8080 -v ionwhistle-demo:/app/data ghcr.io/hennes617/ionwhistle:0.1.0
 ```
 
 The host maintenance scripts manage Compose installations only. In a clean source checkout, use `git pull --ff-only && ./scripts/update.sh --local` after reviewing the incoming revision. Automatic stable release lookup excludes preview versions.

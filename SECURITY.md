@@ -28,3 +28,9 @@ Rebuild with patched base packages when available. Recheck both architectures, r
 The [native CI run](https://github.com/Hennes617/ionwhistle/actions/runs/50809032525) exercised installation, recovery and update on AMD64 and ARM64. Both runtime scans recorded 51 high package matches and zero critical matches. No fixable high match remained. The review found no application route for invoking mount helpers, package extraction, privilege management, curses input or home-record management. No SQL search extension, user-supplied SQL or changeset input is enabled. Offline database restoration remains a trust boundary. These controls limit exposure without eliminating the underlying vulnerabilities.
 
 For the experimental build, keep the default loopback binding, use synthetic input or authorized devices only, and never load untrusted backups. Do not rely on this build as an internet-facing service or an unattended production station. Recheck advisories on each build. Alpha manifests must not advance the stable channel.
+
+## 0.1.0 support boundary
+
+Use the local station on loopback with trusted inputs and backups. The stable channel covers synthetic operation, review, export and local archive maintenance. Direct hardware, network acquisition, replay and classification are experimental. Keep this service behind an SSH tunnel when using another computer. The public browser demo serves fixed synthetic assets. It has no station backend, and tab storage is not suitable for sensitive information.
+
+Release jobs block all critical findings, fixable high findings and detected secrets on either architecture. The OS advisories reviewed above remain a residual risk. Do not expose a station directly to the internet.

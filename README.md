@@ -2,15 +2,15 @@
 
 [![Verification](https://github.com/Hennes617/ionwhistle/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/Hennes617/ionwhistle/actions/workflows/verify.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-146453)](LICENSE)
-[![Stage](https://img.shields.io/badge/stage-experimental-b46c25)](TASKS.md)
+[![Stage](https://img.shields.io/badge/release-0.1.0-146453)](TASKS.md)
 
 Ionwhistle is a self-hosted radio observatory for meteor scatter. Watch a weak reflection cross the waterfall, open its spectrogram and review the evidence behind the detector's decision. Try it without hardware using synthetic signals. Live observations, replay and demo data have separate archives.
 
-**Experimental 0.1.0-alpha.2.** No stable release or field validation yet. Start on a local machine with synthetic data. Review the [security notes](SECURITY.md) before deploying.
+**0.1.0 · First stable release for local synthetic observations, event review, exports and archive management.** Live acquisition, recorded signal analysis and automatic classification remain experimental. There is no field validation. Start on a local machine with synthetic data. Review the [security notes](SECURITY.md) before deploying.
 
 ![Overview with synthetic signals](docs/overview.png)
 
-[Observer’s guide and interactive demo](https://ionwhistle.waldrand.dev/) · [Alpha release and SHA-256 files](https://github.com/Hennes617/ionwhistle/releases/tag/v0.1.0-alpha.2) · [Container images](https://github.com/Hennes617/ionwhistle/pkgs/container/ionwhistle)
+[Observer’s guide and interactive demo](https://ionwhistle.waldrand.dev/) · [Release and SHA-256 files](https://github.com/Hennes617/ionwhistle/releases/tag/v0.1.0) · [Container images](https://github.com/Hennes617/ionwhistle/pkgs/container/ionwhistle)
 
 **[Launch the browser demo](https://ionwhistle.waldrand.dev/demo/)** to explore a synthetic observation without installing anything. Review an echo, listen to its audio or export a filtered list. Settings are simulated, and edits stay in the tab.
 
@@ -26,7 +26,7 @@ Open the loopback address printed by the installer. Click **Try demo**. After tw
 
 [Offline guide source](docs/index.html) · [Installation, backup and recovery](DEPLOYMENT.md) · [Signal processing](DSP.md) · [Project status](TASKS.md) · [Verification report](VERIFICATION.md)
 
-The local HTML guide opens directly in a browser. On Linux use a local Docker Engine. On a Mac use Docker Desktop or Colima. On Windows run the scripts in WSL2. The CasaOS and Portainer manifests reference the experimental image.
+The local HTML guide opens directly in a browser. On Linux use a local Docker Engine. On a Mac use Docker Desktop or Colima. On Windows run the scripts in WSL2. The CasaOS and Portainer manifests pin the 0.1.0 image.
 
 ## What's included
 

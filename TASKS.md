@@ -1,6 +1,6 @@
 # Ionwhistle delivery ledger
 
-A checked item has an implementation and local evidence. Open checks document missing capabilities or evidence. The software is experimental. See SECURITY.md for the publication review, DSP.md for reproducibility and DEPLOYMENT.md for operations.
+A checked item has an implementation and local evidence. Open checks document missing capabilities or evidence. The 0.1.0 stable scope covers synthetic local operation, review, export and archive management. Hardware, replay and classification are experimental. See SECURITY.md for the publication review, DSP.md for reproducibility and DEPLOYMENT.md for operations.
 
 ## 1 · Isolation and architecture
 
@@ -56,9 +56,13 @@ A checked item has an implementation and local evidence. Open checks document mi
 ## 20–21 · Evidence and handover
 
 - [x] Record implementation, remaining gaps, local commands, screenshots and benchmark evidence. Preserve the private upstream and its installation.
-- [ ] Publish a stable release report only after hardware, security and distribution checks have evidence.
+- [ ] Publish field validation separately when hardware and annotated observation data are available.
 
 ## Public preview evidence
 
 - [x] [Public repository](https://github.com/Hennes617/ionwhistle), [documentation](https://ionwhistle.waldrand.dev/), [multi-architecture container](https://github.com/Hennes617/ionwhistle/pkgs/container/ionwhistle) and [preview downloads](https://github.com/Hennes617/ionwhistle/releases/tag/v0.1.0-alpha.1) are live. Private vulnerability reporting is enabled.
-- [x] Verified anonymous source installation, registry access, offline ARM64 startup, both release checksums and the hosted documentation. The [verification report](VERIFICATION.md) records limits and evidence. Stable distribution remains open.
+- [x] Verified anonymous source installation, registry access, offline ARM64 startup, both release checksums and the hosted documentation. The [verification report](VERIFICATION.md) records limits and evidence. These results apply to the preview channel.
+
+## Browser demo
+
+- [x] Generate a static synthetic observation using the detector. Test all six screens, audio, downloads, review, filters, language and reset on three browser widths. Reject requests to station APIs and WebSocket connections in browser tests.
