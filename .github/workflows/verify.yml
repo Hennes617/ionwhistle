@@ -41,6 +41,13 @@ jobs:
       - run: npx playwright install --with-deps chromium && npm run browser
       - run: for file in compose.yaml casaos.yaml portainer.yaml; do docker compose -f "$file" config -q; done
 
+      - run: npm run demo && node tests/playground.mjs
+      - run: '"$RUNNER_TEMP/gitleaks" dir --redact docs/demo'
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
+        with:
+          path: docs
+
   container:
     needs: verify
     strategy:
@@ -152,11 +159,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
-        with:
-          path: docs
       - id: deploy
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

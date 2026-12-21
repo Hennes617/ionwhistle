@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test tests/model.mjs",
     "build": "tsc --noEmit && vite build",
-    "browser": "node tests/browser.mjs"
+    "browser": "node tests/browser.mjs",
+    "demo": "vite build --mode playground --base ./ --outDir docs/demo --emptyOutDir && python demo_assets.py"
   },
   "keywords": [],
   "author": "",

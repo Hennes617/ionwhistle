@@ -1,7 +1,10 @@
+/// <reference types="vite/client" />
 import { useEffect, useState } from "react";
 export type Row = Record<string, any>;
 export const base = "/api/v1/";
 export async function api(path: string, method = "GET", body?: unknown) {
+  if (import.meta.env.MODE === "playground")
+    return (await import("./playground")).request(path, method, body);
   const r = await fetch(base + path, {
     method,
     headers: { "X-Station": "1", "Content-Type": "application/json" },
@@ -59,7 +62,7 @@ export function num(v: number, d = 1) {
 }
 export function date(v: string, day = false) {
   return new Date(v).toLocaleString(t("en-GB", "de-DE"), {
-    timeZone: localStorage.zone || "UTC",
+    timeZone: prefs.zone || "UTC",
     ...(day ? { day: "2-digit", month: "short" } : {}),
     hour: "2-digit",
     minute: "2-digit",
@@ -95,4 +98,15 @@ export function download(data: unknown, name: string) {
   a.download = name + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+export const preview = import.meta.env.MODE === "playground";
+export const prefs = preview ? sessionStorage : localStorage;
+export function mediaURL(path: string, kind: "png" | "audio" | "iq") {
+  if (!preview) return base + path + "/" + kind;
+  return (
+    "./samples/" +
+    path.split("/")[1].split("-")[0] +
+    "." +
+    { png: "png", audio: "wav", iq: "cf32" }[kind]
+  );
 }

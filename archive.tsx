@@ -1,3 +1,4 @@
+import { preview, prefs, mediaURL } from "./core";
 import { message } from "./messages";
 import { useEffect, useRef, useState } from "react";
 import { api, base, Row, t, num, date, label, classes, useData } from "./core";
@@ -130,7 +131,7 @@ function EventDetail({
             <img
               className="plot"
               alt={t("Event spectrogram", "Spektrogramm")}
-              src={base + path + "/png"}
+              src={mediaURL(path, "png")}
             />
           ) : (
             <p>{t("Image expired", "Bild abgelaufen")}</p>
@@ -161,9 +162,9 @@ function EventDetail({
               ))}
             </div>
           )}
-          {d.has_audio === 1 && <Sound url={base + path + "/audio"} />}{" "}
+          {d.has_audio === 1 && <Sound url={mediaURL(path, "audio")} />}{" "}
           {d.has_iq === 1 && (
-            <a href={base + path + "/iq"} download={id + ".cf32"}>
+            <a href={mediaURL(path, "iq")} download={id + ".cf32"}>
               IQ ↓
             </a>
           )}
@@ -270,7 +271,16 @@ export function Events({
               {gallery ? <List /> : <Grid2x2 />}
             </button>
             {["csv", "json"].map((x) => (
-              <a key={x} href={base + path + "&format=" + x}>
+              <a
+                key={x}
+                href={preview ? "#" : base + path + "&format=" + x}
+                onClick={(e) => {
+                  if (import.meta.env.MODE === "playground") {
+                    e.preventDefault();
+                    import("./playground").then((m) => m.exportRows(path, x));
+                  }
+                }}
+              >
                 <Download />
                 {x.toUpperCase()}
               </a>
@@ -363,7 +373,7 @@ export function Events({
                 <img
                   loading="lazy"
                   alt=""
-                  src={base + "events/" + r.id + "/png"}
+                  src={mediaURL("events/" + r.id, "png")}
                 />
               )}
               {label(r.review || r.classification)} · {date(r.utc)}
@@ -376,7 +386,7 @@ export function Events({
             <thead>
               <tr>
                 {[
-                  localStorage.zone || "UTC",
+                  prefs.zone || "UTC",
                   t("Classification", "Klasse"),
                   "SNR",
                   t("Duration", "Dauer"),

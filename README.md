@@ -12,6 +12,8 @@ Ionwhistle is a self-hosted radio observatory for meteor scatter. Watch a weak r
 
 [Observer’s guide and interactive demo](https://ionwhistle.waldrand.dev/) · [Alpha release and SHA-256 files](https://github.com/Hennes617/ionwhistle/releases/tag/v0.1.0-alpha.2) · [Container images](https://github.com/Hennes617/ionwhistle/pkgs/container/ionwhistle)
 
+**[Launch the browser demo](https://ionwhistle.waldrand.dev/demo/)** to explore a synthetic observation without installing anything. Review an echo, listen to its audio or export a filtered list. Settings are simulated, and edits stay in the tab.
+
 ## First observation
 
 Install Git, Python 3.9+ and Docker with Compose. With a checkout available, run `./scripts/install.sh` inside the project. The public source installer needs no GitHub account.

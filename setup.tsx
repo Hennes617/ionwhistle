@@ -1,3 +1,4 @@
+import { preview, prefs } from "./core";
 import { message } from "./messages";
 import { useState } from "react";
 import { api, classes, label, Row, t, num, download, useData } from "./core";
@@ -61,7 +62,7 @@ export function Setup({
     schema = useData("defaults", 0);
   const [profileName, nameProfile] = useState("");
   const [profiles, storeProfiles] = useState<string[]>(() =>
-    Object.keys(localStorage)
+    Object.keys(prefs)
       .filter((k) => k.startsWith("ionwhistle.profile."))
       .sort(),
   );
@@ -70,7 +71,7 @@ export function Setup({
       const values = await api(
         "validate",
         "POST",
-        JSON.parse(localStorage.getItem(key) || "null"),
+        JSON.parse(prefs.getItem(key) || "null"),
       );
       set(values);
       m(JSON.stringify(values.masks));
@@ -83,7 +84,7 @@ export function Setup({
   async function saveProfile() {
     try {
       const key = "ionwhistle.profile." + profileName.trim();
-      if (localStorage.getItem(key) !== null) {
+      if (prefs.getItem(key) !== null) {
         error(t("Choose a new name", "Neuen Namen wählen"));
         return;
       }
@@ -91,7 +92,7 @@ export function Setup({
         ...c,
         masks: JSON.parse(mask),
       });
-      localStorage.setItem(key, JSON.stringify(values));
+      prefs.setItem(key, JSON.stringify(values));
       storeProfiles([...profiles, key].sort());
       nameProfile("");
       error("");
@@ -334,10 +335,15 @@ export function Setup({
       {group("station country region timezone latitude longitude altitude")}
       {field("units", ["metric", "imperial"], ["km · m", "mi · ft"])}
       <p>
-        {t(
-          "Optional coordinates stay on this server. Use an IANA zone such as Europe/Paris.",
-          "Optionale Koordinaten bleiben auf diesem Server. IANA-Zeitzone wie Europe/Paris verwenden.",
-        )}
+        {preview
+          ? t(
+              "Use example coordinates only. Changes stay in this tab.",
+              "Bitte nur Beispielkoordinaten verwenden. Änderungen bleiben in diesem Tab.",
+            )
+          : t(
+              "Optional coordinates stay on this server. Use an IANA zone such as Europe/Paris.",
+              "Optionale Koordinaten bleiben auf diesem Server. IANA-Zeitzone wie Europe/Paris verwenden.",
+            )}
       </p>
     </>,
     <>
@@ -468,9 +474,17 @@ export function Setup({
   ];
   return (
     <div className={wizard ? "wizard" : "prefs"}>
+      {preview && wizard && (
+        <p>
+          {t(
+            "Simulation only. Use example values. Hardware and DSP changes do not alter the recorded samples.",
+            "Nur Simulation. Bitte Beispieldaten verwenden. Hardware- und DSP-Einstellungen ändern die Aufzeichnung nicht.",
+          )}
+        </p>
+      )}
       {wizard && (
         <div className="bar">
-          <img src="/mark.svg" width="38" />
+          <img src="./mark.svg" width="38" />
           <strong>Ionwhistle</strong>
           <div className="push" />
           {step + 1} / 8
@@ -622,7 +636,7 @@ export function Setup({
                         ),
                       )
                     ) {
-                      localStorage.removeItem(key);
+                      prefs.removeItem(key);
                       storeProfiles(profiles.filter((k) => k !== key));
                     }
                   }}

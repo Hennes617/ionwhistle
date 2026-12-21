@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Expand, Camera, SlidersHorizontal } from "lucide-react";
-import { base, Row, num, t, date } from "./core";
+import { preview, prefs as storePrefs, base, Row, num, t, date } from "./core";
 const palettes = [
   [
     [5, 12, 30],
@@ -58,21 +58,25 @@ export function Scope({ c, full }: { c: Row; full: boolean }) {
         if (!stopped) timer = window.setTimeout(open, 1500);
       };
       s.onmessage = (e) => {
-        const r = JSON.parse(e.data);
-        if (!r?.db || prefs.current.paused) return;
-        if (r.source !== c.source || rows.current[0]?.timestamp === r.timestamp)
-          return;
-        if (
-          rows.current[0]?.session !== r.session ||
-          rows.current[0]?.db.length !== r.db.length
-        )
-          rows.current = [];
-        r.time = new Date(r.timestamp * 1000).toISOString();
-        rows.current.unshift(r);
-        rows.current.length = Math.min(500, rows.current.length);
+        accept(JSON.parse(e.data), false);
+      };
+    }
+    function accept(r: Row, seed: boolean) {
+      if (!r?.db || prefs.current.paused) return;
+      if (r.source !== c.source || rows.current[0]?.timestamp === r.timestamp)
+        return;
+      if (
+        rows.current[0]?.session !== r.session ||
+        rows.current[0]?.db.length !== r.db.length
+      )
+        rows.current = [];
+      r.time = new Date(r.timestamp * 1000).toISOString();
+      rows.current.unshift(r);
+      rows.current.length = Math.min(500, rows.current.length);
+      if (!seed) {
         n(r.noise);
         draw();
-      };
+      }
     }
     const canvas = ref.current!,
       ctx = canvas.getContext("2d")!,
@@ -215,15 +219,20 @@ export function Scope({ c, full }: { c: Row; full: boolean }) {
       ctx.textAlign = "left";
       ctx.fillText("dB", 5, 15);
       ctx.fillText("m:s", 5, mid + 16);
-      if (c.source === "demo" || c.source === "replay") {
+      if (preview || c.source === "demo" || c.source === "replay") {
         ctx.fillStyle = "#ffc770";
         ctx.textAlign = "right";
-        ctx.fillText(c.source.toUpperCase(), w - 18, 14);
+        ctx.fillText(preview ? "DEMO" : c.source.toUpperCase(), w - 18, 14);
       }
     }
     const obs = new ResizeObserver(draw);
     obs.observe(canvas);
-    open();
+    let cleanup: (() => void) | undefined;
+    if (import.meta.env.MODE === "playground") {
+      import("./playground").then((m) => {
+        if (!stopped) cleanup = m.replay(accept);
+      });
+    } else open();
     canvas.onpointermove = (e) => {
       const i = (e.offsetX - 54) / (canvas.clientWidth - 68),
         r =
@@ -257,7 +266,8 @@ export function Scope({ c, full }: { c: Row; full: boolean }) {
     }, 300);
     return () => {
       stopped = true;
-      s.close();
+      cleanup?.();
+      s?.close();
       obs.disconnect();
       clearTimeout(timer);
       clearInterval(repaint);
@@ -373,7 +383,7 @@ export function Scope({ c, full }: { c: Row; full: boolean }) {
               " dB · ±" +
               c.band +
               " Hz")}
-        <div className="push" />Δ Hz · {localStorage.zone || "UTC"}
+        <div className="push" />Δ Hz · {storePrefs.zone || "UTC"}
       </div>
     </section>
   );

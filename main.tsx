@@ -1,3 +1,4 @@
+import { preview, prefs } from "./core";
 import { message } from "./messages";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
@@ -244,7 +245,9 @@ function System({ s }: { s: Row }) {
           >
             {t("Export diagnostics", "Diagnose exportieren")} ↓
           </button>
-          <a href="/openapi.json">OpenAPI</a>
+          <a href={preview ? "./samples/openapi.json" : "/openapi.json"}>
+            OpenAPI
+          </a>
         </div>
         {Object.entries({
           CPU: s.cpu + " %",
@@ -294,8 +297,8 @@ function Update() {
   if (
     !info ||
     hide ||
-    info.version === localStorage.skip ||
-    Number(localStorage.after) > Date.now()
+    info.version === prefs.skip ||
+    Number(prefs.after) > Date.now()
   )
     return null;
   return (
@@ -313,7 +316,7 @@ function Update() {
         </button>
         <button
           onClick={() => {
-            localStorage.after = Date.now() + 86400000;
+            prefs.after = Date.now() + 86400000;
             set(true);
           }}
         >
@@ -321,7 +324,7 @@ function Update() {
         </button>
         <button
           onClick={() => {
-            localStorage.skip = info.version;
+            prefs.skip = info.version;
             set(true);
           }}
         >
@@ -338,12 +341,12 @@ function App() {
     [page, go] = useState(0),
     [wizard, setup] = useState(false),
     [language, lang] = useState(""),
-    [theme, setTheme] = useState(localStorage.theme || "auto"),
-    [zone, setZone] = useState(localStorage.zone || "UTC");
+    [theme, setTheme] = useState(prefs.theme || "auto"),
+    [zone, setZone] = useState(prefs.zone || "UTC");
   locale(language || c?.language || "en");
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.theme = theme;
+    prefs.theme = theme;
   }, [theme]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -369,14 +372,64 @@ function App() {
     );
   if (!s || !c) return <p>Ionwhistle…</p>;
   const done = () => {
-    localStorage.zone = "UTC";
+    prefs.zone = "UTC";
     location.reload();
   };
+  const tour = preview && (
+    <div className="demo-strip">
+      <strong>{t("Browser demo", "Browser-Demo")}</strong>
+      <span>
+        {t(
+          "Synthetic replay · Changes stay in this tab",
+          "Synthetische Wiedergabe · Änderungen bleiben in diesem Tab",
+        )}
+      </span>
+      <div className="push" />
+      <button
+        onClick={() => {
+          const l = t("de", "en");
+          sessionStorage.setItem("demo.lang", l);
+          const conf = JSON.parse(
+            sessionStorage.getItem("demo.config") || "null",
+          );
+          if (conf)
+            sessionStorage.setItem(
+              "demo.config",
+              JSON.stringify({ ...conf, language: l }),
+            );
+          lang(l);
+        }}
+      >
+        {t("DE", "EN")}
+      </button>
+      <button onClick={() => setup(!wizard)}>
+        {wizard ? t("Overview", "Übersicht") : t("Setup", "Einrichtung")}
+      </button>
+      <button
+        onClick={() => {
+          for (const k of Object.keys(sessionStorage))
+            if (
+              k.startsWith("demo.") ||
+              k.startsWith("ionwhistle.profile.") ||
+              ["zone", "theme", "skip", "after"].includes(k)
+            )
+              sessionStorage.removeItem(k);
+          location.reload();
+        }}
+      >
+        {t("Reset demo", "Demo zurücksetzen")}
+      </button>
+      <a href="../#install">{t("Install", "Installieren")} ↗</a>
+    </div>
+  );
   if (!s.configured || wizard)
     return (
-      <div className="welcome">
-        <Setup initial={c} wizard done={done} lang={lang} />
-      </div>
+      <>
+        {tour}
+        <div className="welcome">
+          <Setup initial={c} wizard done={done} lang={lang} />
+        </div>
+      </>
     );
   if (c.source !== s.source && page !== 5)
     return <p>{t("Switching receiver…", "Empfängerwechsel…")}</p>;
@@ -409,133 +462,150 @@ function App() {
     ],
   ];
   return (
-    <div className="app">
-      <aside>
-        <div className="brand">
-          <img width="35" src="/mark.svg" />
-          Ionwhistle
-        </div>
-        <nav>
-          {tabs.map((x, i) => {
-            const Icon = icons[i];
-            return (
-              <button
-                key={i}
-                title={x + " · Alt+" + (i + 1)}
-                aria-current={page === i ? "page" : undefined}
-                onClick={() => {
-                  go(i);
-                  window.scrollTo(0, 0);
-                }}
-              >
-                <Icon />
-                <span>{x}</span>
-              </button>
-            );
-          })}
-        </nav>
-        <div className="foot">
-          <RadioTower />
-          <strong>{c.station}</strong>
-          <small>
-            {num(c.rate / 1e6)} MS/s · {c.gain} dB
-          </small>
-          <small>Ionwhistle {s.version}</small>
-        </div>
-      </aside>
-      <main key={c.source + ":" + c.frequency}>
-        <header>
-          <h1>{tabs[page]}</h1>
-          <div className="push" />
-          <span className={"source " + s.source}>
-            {s.source === "demo"
-              ? t("Synthetic demo", "Synthetische Demo")
-              : s.source.toUpperCase()}
-          </span>
-          <span className="connection">
-            <i className={"dot " + (s.connected ? "c0" : "c3")} />
-            {s.connected ? t("Receiving", "Empfang") : t("Offline", "Offline")}
-          </span>
-          <button
-            className="mono clock"
-            onClick={() => {
-              localStorage.zone = zone === "UTC" ? c.timezone : "UTC";
-              setZone(localStorage.zone);
-            }}
-          >
-            {date(s.utc)} {zone}
-          </button>
-          <button
-            title={t("Theme", "Farbmodus") + " · " + theme}
-            onClick={() =>
-              setTheme(
-                theme === "auto" ? "dark" : theme === "dark" ? "light" : "auto",
-              )
-            }
-          >
-            <SunMoon />
-          </button>
-        </header>
-        {s.error && <p role="alert">{message(s.error)}</p>}
-        {s.storage > c.limit_mb * 900000 && (
-          <p role="alert">{t("Storage above 90%", "Speicher über 90 %")}</p>
-        )}
-        {c.updates && <Update />}
-        {page === 0 && (
-          <>
-            <div className="metrics">
-              {metrics.map(([k, v]) => (
-                <div key={k}>
-                  <small>{k}</small>
-                  <strong>{v}</strong>
-                </div>
-              ))}
-            </div>
-            <Scope c={c} full={false} />
-            <div className="bottom">
-              <Events compact all={() => go(2)} />
-              <section>
-                <h3>{t("Activity · 24 h", "Aktivität · 24 h")}</h3>
-                <Bars
-                  rows={hours(stats || [], Date.now()).map((r: Row) => ({
-                    ...r,
-                    bucket: r.bucket.slice(-2) + "h",
-                    total: r.candidates + r.confirmed,
-                  }))}
-                />
-                <div className="line">
-                  CPU {num(s.cpu)} % <span>RAM {num(s.ram)} %</span>
-                </div>
-                <div className="line">
-                  {t("Storage", "Speicher")}{" "}
-                  <span>
-                    {num(s.storage / 1e6)} / {c.limit_mb} MB
-                  </span>
-                </div>
-              </section>
-            </div>
-          </>
-        )}
-        {page === 1 && (
-          <>
-            <Scope c={c} full />
-            <Log />
-          </>
-        )}
-        {page === 2 && <Events />}
-        {page === 3 && <Analytics />}
-        {page === 4 && <System s={s} />}
-        {page === 5 && (
-          <>
-            <button onClick={() => setup(true)}>
-              <Orbit />
-              {t("Restart setup", "Einrichtung neu starten")}
+    <>
+      {tour}
+      <div className="app">
+        <aside>
+          <div className="brand">
+            <img width="35" src="./mark.svg" />
+            Ionwhistle
+          </div>
+          <nav>
+            {tabs.map((x, i) => {
+              const Icon = icons[i];
+              return (
+                <button
+                  key={i}
+                  title={x + " · Alt+" + (i + 1)}
+                  aria-current={page === i ? "page" : undefined}
+                  onClick={() => {
+                    go(i);
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  <Icon />
+                  <span>{x}</span>
+                </button>
+              );
+            })}
+          </nav>
+          <div className="foot">
+            <RadioTower />
+            <strong>{c.station}</strong>
+            <small>
+              {num(c.rate / 1e6)} MS/s · {c.gain} dB
+            </small>
+            <small>Ionwhistle {s.version}</small>
+          </div>
+        </aside>
+        <main key={c.source + ":" + c.frequency}>
+          <header>
+            <h1>{tabs[page]}</h1>
+            <div className="push" />
+            <span className={"source " + s.source}>
+              {preview || s.source === "demo"
+                ? t("Synthetic demo", "Synthetische Demo")
+                : s.source.toUpperCase()}
+            </span>
+            <span className="connection">
+              <i className={"dot " + (s.connected ? "c0" : "c3")} />
+              {s.connected
+                ? t("Receiving", "Empfang")
+                : t("Offline", "Offline")}
+            </span>
+            <button
+              className="mono clock"
+              onClick={() => {
+                prefs.zone = zone === "UTC" ? c.timezone : "UTC";
+                setZone(prefs.zone);
+              }}
+            >
+              {date(s.utc)} {zone}
             </button>
-            <Setup initial={c} wizard={false} done={done} lang={lang} />
-          </>
-        )}
-      </main>
-    </div>
+            <button
+              title={t("Theme", "Farbmodus") + " · " + theme}
+              onClick={() =>
+                setTheme(
+                  theme === "auto"
+                    ? "dark"
+                    : theme === "dark"
+                      ? "light"
+                      : "auto",
+                )
+              }
+            >
+              <SunMoon />
+            </button>
+          </header>
+          {s.error && <p role="alert">{message(s.error)}</p>}
+          {s.storage > c.limit_mb * 900000 && (
+            <p role="alert">{t("Storage above 90%", "Speicher über 90 %")}</p>
+          )}
+          {!preview && c.updates && <Update />}
+          {preview && (page === 4 || page === 5) && (
+            <p className="simulation-note">
+              {t(
+                "Sample system values. Receiver settings are drafts. No devices, external hosts or update servers are contacted. The recorded DSP and 7-day example archive stay fixed.",
+                "Systemwerte sind Beispiele. Empfangseinstellungen sind Entwürfe. Keine Verbindung zu Geräten, externen Hosts oder Updateservern. Signalverarbeitung und Beispielarchiv über sieben Tage bleiben unverändert.",
+              )}
+            </p>
+          )}
+          {page === 0 && (
+            <>
+              <div className="metrics">
+                {metrics.map(([k, v]) => (
+                  <div key={k}>
+                    <small>{k}</small>
+                    <strong>{v}</strong>
+                  </div>
+                ))}
+              </div>
+              <Scope c={c} full={false} />
+              <div className="bottom">
+                <Events compact all={() => go(2)} />
+                <section>
+                  <h3>{t("Activity · 24 h", "Aktivität · 24 h")}</h3>
+                  <Bars
+                    rows={hours(stats || [], Date.now()).map((r: Row) => ({
+                      ...r,
+                      bucket: r.bucket.slice(-2) + "h",
+                      total: r.candidates + r.confirmed,
+                    }))}
+                  />
+                  <div className="line">
+                    CPU {num(s.cpu)} % <span>RAM {num(s.ram)} %</span>
+                  </div>
+                  <div className="line">
+                    {t("Storage", "Speicher")}{" "}
+                    <span>
+                      {num(s.storage / 1e6)} / {c.limit_mb} MB
+                    </span>
+                  </div>
+                </section>
+              </div>
+            </>
+          )}
+          {page === 1 && (
+            <>
+              <Scope c={c} full />
+              <Log />
+            </>
+          )}
+          {page === 2 && <Events />}
+          {page === 3 && <Analytics />}
+          {page === 4 && <System s={s} />}
+          {page === 5 && (
+            <>
+              <button onClick={() => setup(true)}>
+                <Orbit />
+                {t("Restart setup", "Einrichtung neu starten")}
+              </button>
+              <Setup initial={c} wizard={false} done={done} lang={lang} />
+            </>
+          )}
+        </main>
+      </div>
+    </>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
