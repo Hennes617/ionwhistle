@@ -1,5 +1,9 @@
 name: Verify and release
-on: [push, pull_request]
+on:
+  push:
+    branches-ignore: ['dependabot/**']
+    tags: ['v*']
+  pull_request:
 permissions:
   contents: read
 
@@ -84,7 +88,7 @@ jobs:
       - name: Package tested image
         if: startsWith(github.ref, 'refs/tags/v') && !github.event.repository.private
         run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-alpha\.[0-9]+)?$ ]]
           test "$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME#v}"
           image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME#v}"
           docker tag "$(docker compose config --images)" "$image"
@@ -125,8 +129,15 @@ jobs:
             docker tag "$image:$tag" "$image:$tag-$arch"
             docker push "$image:$tag-$arch"
           done
-          docker buildx imagetools create -t "$image:$tag" -t "$image:latest" "$image:$tag-amd64" "$image:$tag-arm64"
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes SHA256SUMS ionwhistle-*.tar.gz
+          options=()
+          tags=(-t "$image:$tag")
+          if [[ "$tag" == *-alpha.* ]]; then
+            options+=(--prerelease --latest=false --notes "Experimental synthetic-data preview. No field validation. Read SECURITY.md for residual OS advisories. Use only on loopback with trusted data.")
+          else
+            tags+=(-t "$image:latest")
+          fi
+          docker buildx imagetools create "${tags[@]}" "$image:$tag-amd64" "$image:$tag-arm64"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes "${options[@]}" SHA256SUMS ionwhistle-*.tar.gz
 
   pages:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private

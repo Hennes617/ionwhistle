@@ -22,3 +22,9 @@ A local Linux ARM64 build was scanned with Trivy 0.77.0 against Debian 13.8. The
 - System package findings include CVE-2025-69720, CVE-2026-16742, CVE-2026-54369, CVE-2026-76642, CVE-2026-78408 through CVE-2026-78410, CVE-2026-91094 and CVE-2026-9538. The service runs without root or Linux capabilities and does not provide package management or host mount endpoints.
 
 Rebuild with patched base packages when available. Recheck both architectures, review residual risk and test clean installs before tagging a release. CI reports high and critical vulnerabilities and fails when it finds a fixable high or critical vulnerability or a secret.
+
+## Alpha distribution decision
+
+The [native CI run](https://github.com/Hennes617/ionwhistle/actions/runs/50809032525) exercised installation, recovery and update on AMD64 and ARM64. Both runtime scans recorded 51 high package matches and zero critical matches. No fixable high match remained. The review found no application route for invoking mount helpers, package extraction, privilege management, curses input or home-record management. No SQL search extension, user-supplied SQL or changeset input is enabled. Offline database restoration remains a trust boundary. These controls limit exposure without eliminating the underlying vulnerabilities.
+
+For the experimental build, keep the default loopback binding, use synthetic input or authorized devices only, and never load untrusted backups. Do not rely on this build as an internet-facing service or an unattended production station. Recheck advisories on each build. Alpha manifests must not advance the stable channel.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased · 0.1.0 development series
+## 0.1.0-alpha.1 · Experimental preview
 
 - Added isolated synthetic, recorded and live station archives with a local setup wizard and bilingual monitoring UI.
 - Introduced receiver diagnostics, calibrated display controls, rule explanations and trace review. Retained the 2.4 MS/s acquisition path.

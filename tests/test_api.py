@@ -268,3 +268,17 @@ def test_quality_bins_and_retention(tmp_path):
     with TestClient(app.create(tmp_path / "s.db", False)) as client:
         q = client.get(BASE + "analytics").json()["quality"][0]
         assert q["noise"] == -75 and q["clipping"] == 2 and q["samples"] == 2
+
+
+@pytest.mark.parametrize(
+    "tag,newer",
+    [("v0.0.9", False), ("v0.1.0", True), ("v0.1.1-alpha.1", False), ("v0.2.0", True)],
+)
+def test_stable_after_alpha(monkeypatch, tag, newer):
+    monkeypatch.setattr(app, "VERSION", "0.1.0-alpha.1")
+    monkeypatch.setattr(
+        app.urllib.request,
+        "urlopen",
+        lambda *a, **kw: io.BytesIO(json.dumps({"tag_name": tag}).encode()),
+    )
+    assert bool(app.fetch_update()) is newer

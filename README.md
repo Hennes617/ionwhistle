@@ -6,7 +6,7 @@
 
 Ionwhistle is a self-hosted radio observatory for meteor scatter. Watch a weak reflection cross the waterfall, open its spectrogram and review the evidence behind the detector's decision. Try it without hardware using synthetic signals. Live observations, replay and demo data have separate archives.
 
-**Experimental 0.1.0.** No stable release or field validation yet. Start on a local machine with synthetic data. Review the [security notes](SECURITY.md) before deploying.
+**Experimental 0.1.0-alpha.1.** No stable release or field validation yet. Start on a local machine with synthetic data. Review the [security notes](SECURITY.md) before deploying.
 
 ![Overview with synthetic signals](docs/overview.png)
 

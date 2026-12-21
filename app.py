@@ -34,7 +34,7 @@ from dsp import LABELS, SHORT, Settings
 from receiver import Receiver
 from storage import FIELDS, METEOR, Store, utc
 
-VERSION = "0.1.0"
+VERSION = "0.1.0-alpha.1"
 REPO = "Hennes617/ionwhistle"
 
 
@@ -66,7 +66,9 @@ def fetch_update():
     ):
         return None
     version = tag.removeprefix("v")
-    if tuple(map(int, version.split("."))) <= tuple(map(int, VERSION.split("."))):
+    stable = tuple(map(int, version.split(".")))
+    current = tuple(map(int, VERSION.partition("-")[0].split(".")))
+    if stable < current or (stable == current and "-" not in VERSION):
         return None
     return dict(
         version=version,
