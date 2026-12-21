@@ -161,6 +161,13 @@ class Store:
                 "delete from events where favorite=0 and (utc<? or (classification=? and review is null and utc<?))",
                 (utc(cutoff), SHORT, utc(time.time() - 86400 * c.short_days)),
             )
+            # A class may shorten the overall lifetime, never extend the global cap.
+            # A human review takes precedence over the original automatic classification.
+            for name, days in c.class_days.items():
+                db.execute(
+                    "delete from events where favorite=0 and coalesce(review,classification)=? and utc<?",
+                    (name, utc(time.time() - 86400 * days)),
+                )
             # Remove individual media in chronological order, retaining metadata.
             # Favorites count towards quotas but cannot be evicted automatically.
             for field, mb in self.media_limits(c).items():

@@ -78,6 +78,9 @@ export function Scope({ c, full }: { c: Row; full: boolean }) {
       ctx = canvas.getContext("2d")!,
       strip = document.createElement("canvas"),
       g = strip.getContext("2d")!;
+    let cachedScale = "",
+      previousCount = 0,
+      previousTime = -1;
     function draw() {
       const r = rows.current[0];
       if (!r) return;
@@ -86,9 +89,14 @@ export function Scope({ c, full }: { c: Row; full: boolean }) {
         h = canvas.clientHeight;
       if (!w || !h) return;
       const d = devicePixelRatio;
-      canvas.width = w * d;
-      canvas.height = h * d;
-      ctx.scale(d, d);
+      if (
+        canvas.width !== Math.round(w * d) ||
+        canvas.height !== Math.round(h * d)
+      ) {
+        canvas.width = Math.round(w * d);
+        canvas.height = Math.round(h * d);
+      }
+      ctx.setTransform(d, 0, 0, d, 0, 0);
       const mid = Math.round(h * 0.38),
         left = 54,
         width = w - left - 14,
@@ -104,10 +112,22 @@ export function Scope({ c, full }: { c: Row; full: boolean }) {
         mid - Math.max(0, Math.min(1, (v - low) / 48)) * (mid - 13);
       const colors = palettes[palette],
         count = Math.min(rows.current.length, Math.ceil(height / speed));
-      strip.width = len;
-      strip.height = count;
-      const im = g.createImageData(len, count);
-      for (let j = 0; j < count; j++) {
+      // Shift the previous waterfall once per new row. Repaint history only
+      // when the transform, palette, display range or receiver session changes.
+      const key = [r.session, len, start, palette, low].join("|");
+      const shift =
+        key === cachedScale &&
+        previousCount >= count - 1 &&
+        rows.current[1]?.timestamp === previousTime;
+      if (strip.width !== len) {
+        strip.width = len;
+        strip.height = 500;
+      }
+      if (shift && count > 1)
+        g.drawImage(strip, 0, 0, len, count - 1, 0, 1, len, count - 1);
+      const paint = shift ? 1 : count;
+      const im = g.createImageData(len, paint);
+      for (let j = 0; j < paint; j++) {
         let a = rows.current[j].db;
         for (let i = 0; i < len; i++) {
           const f = Math.max(0, Math.min(4.999, (a[start + i] - low) / 7)),
@@ -120,9 +140,12 @@ export function Scope({ c, full }: { c: Row; full: boolean }) {
         }
       }
       g.putImageData(im, 0, 0);
+      cachedScale = key;
+      previousCount = count;
+      previousTime = r.timestamp;
       ctx.fillStyle = "#08121f";
       ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(strip, left, top, width, count * speed);
+      ctx.drawImage(strip, 0, 0, len, count, left, top, width, count * speed);
       ctx.font = '10px "IBM Plex Mono",monospace';
       ctx.fillStyle = "#91a5bc";
       ctx.textAlign = "right";
@@ -188,6 +211,15 @@ export function Scope({ c, full }: { c: Row; full: boolean }) {
         ctx.fill();
       }
       ctx.restore();
+      ctx.fillStyle = "#91a5bc";
+      ctx.textAlign = "left";
+      ctx.fillText("dB", 5, 15);
+      ctx.fillText("m:s", 5, mid + 16);
+      if (c.source === "demo" || c.source === "replay") {
+        ctx.fillStyle = "#ffc770";
+        ctx.textAlign = "right";
+        ctx.fillText(c.source.toUpperCase(), w - 18, 14);
+      }
     }
     const obs = new ResizeObserver(draw);
     obs.observe(canvas);

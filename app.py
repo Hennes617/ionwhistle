@@ -34,7 +34,7 @@ from dsp import LABELS, SHORT, Settings
 from receiver import Receiver
 from storage import FIELDS, METEOR, Store, utc
 
-VERSION = "0.1.0-alpha.1"
+VERSION = "0.1.0-alpha.2"
 REPO = "Hennes617/ionwhistle"
 
 

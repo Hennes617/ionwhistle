@@ -282,3 +282,16 @@ def test_stable_after_alpha(monkeypatch, tag, newer):
         lambda *a, **kw: io.BytesIO(json.dumps({"tag_name": tag}).encode()),
     )
     assert bool(app.fetch_update()) is newer
+
+
+def test_per_class_retention_respects_review_and_favorites(tmp_path):
+    store = Store(tmp_path / "s.db")
+    c = Settings(days=60, class_days={"Interference": 2})
+    keys = [sample(store, c, age=5 * 86400, label="Interference") for _ in range(3)]
+    store.query("update events set favorite=1 where id=?", (keys[0],))
+    store.query("update events set review='Unknown' where id=?", (keys[1],))
+    store.cleanup(c)
+    assert {e["id"] for e in store.query("select id from events")} == set(keys[:2])
+    for invalid in [{"Unknown": 0}, {"Not a class": 1}, {"Unknown": 3651}]:
+        with pytest.raises(ValueError):
+            Settings(class_days=invalid)

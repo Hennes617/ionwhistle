@@ -27,7 +27,7 @@ A checked item has an implementation and local evidence. Open checks document mi
 - [x] Presets, validated tuner, FFT, filter, mask, noise and class controls. JSON profile import with side-effect-free verification, export, defaults, individual reset and preview of resolution, overlap and media budget.
 - [ ] Confirm V3/V4, NESDR and tuner drivers with physical devices. Inspect kernel conflicts and USB hotplug in field conditions. Docker mappings can require remapping after a device changes address.
 - [ ] More backends require streaming, timestamp, gain, format and reconnect probes. SoapySDR is the preferred adapter boundary for Airspy, SDRplay and receive-only HackRF. SDR++ Server needs a separate protocol adapter. No direct support is claimed.
-- [ ] Internal rate and decimation remain coupled to the validated filter bank. Do not unlock arbitrary ratios without alias and phase tests. Broader per-field explanations and named in-app profile collections remain open.
+- [ ] Internal rate and decimation remain coupled to the validated filter bank. Do not unlock arbitrary ratios without alias and phase tests. Broader per-field explanations remain open.
 
 ## 9–10 · Observations and updates
 
@@ -43,8 +43,8 @@ A checked item has an implementation and local evidence. Open checks document mi
 - [x] Synthetic injection, reconnect and regression tests, adaptive background, carrier masks, broadband rejection, single-ridge slope, merging, bounded duration, short-signal compact PNG and independent IQ guard. Document detection biases and sources.
 - [x] White noise, variable-duration reflections, chirps, aircraft-like tracks, carrier, impulses and optional outages. Separate databases and source-labelled exports.
 - [ ] Resolve overlapping tracks independently, validate weak signals against independent annotated recordings and quantify false alarms per observing hour. Synthetic fixtures cannot establish field accuracy.
-- [x] English/German primary workflows, locale-aware numbers and dates, UTC and station time. Total and per-media limits, short/general expiry, favorite protection, disk reserve, incremental vacuum, JSON and CSV export.
-- [ ] Translate remaining raw service errors, supply additional unit preferences, extend per-class retention policies and run long-term storage and power-loss tests.
+- [x] English/German primary workflows, locale-aware numbers and dates, UTC and station time. Browser-local named profiles, metric and imperial distance and antenna units, total and per-media limits, per-class and short/general expiry, favorite protection, disk reserve, incremental vacuum, JSON and CSV export.
+- [ ] Translate remaining raw service errors and run long-term storage and power-loss tests.
 
 ## 15–19 · Security, community, documentation and release
 

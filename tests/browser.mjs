@@ -93,9 +93,16 @@ try {
         );
       }
       if (i === 5) {
+        await page.getByPlaceholder("Profilname").fill("Test");
+        await page.getByText("Im Browser speichern", { exact: true }).click();
+        await page.getByText("Entwurf laden", { exact: true }).waitFor();
         await page.locator("select").nth(2).selectOption("tcp");
         await page.locator('input[value="localhost"]').waitFor();
-        await page.locator("select").nth(2).selectOption("demo");
+        await page.getByText("Entwurf laden", { exact: true }).click();
+        await page
+          .locator('input[value="localhost"]')
+          .waitFor({ state: "detached" });
+        assert.equal(await page.locator("select").nth(2).inputValue(), "demo");
       }
     }
     assert.deepEqual(errors, []);

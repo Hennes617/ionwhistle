@@ -254,8 +254,28 @@ function System({ s }: { s: Row }) {
           [t("Free", "Frei")]: num(s.free / 1e9) + " GB",
           [t("Disconnects", "Abbrüche")]: s.disconnects,
           "RTL-TCP": num(s.latency_ms) + " ms",
-          ...disk?.media,
-          ...cal,
+          ...Object.fromEntries(
+            Object.entries(disk?.media || {}).map(([k, v]) => [
+              k.toUpperCase(),
+              num(Number(v) / 1e6, 2) + " / " + disk.limits_mb[k] + " MB",
+            ]),
+          ),
+          [t("Background", "Rauschen")]: num(cal?.noise_db) + " dB",
+          [t("Clipped samples", "Übersteuerte Samples")]:
+            num(cal?.clipping_pct, 3) + " %",
+          [t("Persistent carrier groups", "Dauerträgergruppen")]:
+            cal?.carriers ?? "—",
+          [t("Suggested threshold", "Empfohlene Schwelle")]:
+            num(cal?.threshold) + " dB",
+          [t("Signal check", "Signalprüfung")]: cal
+            ? (
+                {
+                  nominal: t("Nominal", "Unauffällig"),
+                  clipping: t("Reduce gain", "Gain reduzieren"),
+                  carriers: t("Check carriers", "Träger prüfen"),
+                } as Row
+              )[cal.quality]
+            : "—",
         }).map(([k, v]) => (
           <div key={k} className="line">
             <span>{k}</span>
@@ -313,7 +333,7 @@ function Update() {
 }
 function App() {
   const s = useData("status", 2000),
-    c = useData("settings", 0),
+    c = useData("settings", 5000),
     stats = useData("stats/hourly?days=1"),
     [page, go] = useState(0),
     [wizard, setup] = useState(false),
@@ -358,6 +378,8 @@ function App() {
         <Setup initial={c} wizard done={done} lang={lang} />
       </div>
     );
+  if (c.source !== s.source && page !== 5)
+    return <p>{t("Switching receiver…", "Empfängerwechsel…")}</p>;
   const tabs = [
     t("Overview", "Übersicht"),
     t("Live spectrum", "Live-Spektrum"),
@@ -421,7 +443,7 @@ function App() {
           <small>Ionwhistle {s.version}</small>
         </div>
       </aside>
-      <main>
+      <main key={c.source + ":" + c.frequency}>
         <header>
           <h1>{tabs[page]}</h1>
           <div className="push" />

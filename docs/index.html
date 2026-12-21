@@ -3,7 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta property="og:image" content="https://hennes617.github.io/ionwhistle/social.png" />
+    <meta
+      property="og:image"
+      content="https://hennes617.github.io/ionwhistle/social.png"
+    />
     <meta property="og:title" content="Ionwhistle · Radio Meteor Observatory" />
     <title>Ionwhistle · Observer’s guide</title>
     <meta
@@ -643,7 +646,11 @@ docker compose version</code></pre>
             Start with Balanced. Change one parameter at a time, note the UTC
             time and compare the next observing session. Export a private JSON
             profile before experimenting. Profile files may include your
-            location, device serial and host.
+            location, device serial and host. Named profiles stay in browser
+            storage on that computer. Use a trusted browser and delete stored
+            profiles before sharing the device. Distance and antenna displays
+            support metric or imperial units. Coordinates remain in degrees and
+            altitude is entered in metres.
           </p>
           <dl>
             <dt>Station and input</dt>
@@ -679,6 +686,14 @@ docker compose version</code></pre>
               with an 85.3 ms window. A 20 ms hop gives about 77% overlap.
               Larger transforms separate nearby tones but smear brief changes.
               Choose Hann, Hamming or Blackman weighting.
+            </dd>
+            <dt>Retention by class</dt>
+            <dd>
+              In Advanced or Expert choose shorter lifetimes for individual
+              classes. A manual classification takes precedence. The general
+              expiry stays an upper bound and favorites are protected.
+              Unreviewed short signals use their own shorter limit. Storage
+              pressure can remove unprotected items sooner.
             </dd>
             <dt>Expert controls</dt>
             <dd>

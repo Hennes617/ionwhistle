@@ -150,7 +150,12 @@ function EventDetail({
               {[1, 2].map((i) => (
                 <Trace
                   key={i}
-                  name={i === 1 ? "Δ Hz" : "SNR dB"}
+                  name={
+                    (i === 1 ? "Δ Hz" : "SNR dB") +
+                    " · 0–" +
+                    num(d.trace.at(-1)[0], 2) +
+                    " s"
+                  }
                   data={d.trace.map((x: number[]) => [x[0], x[i]])}
                 />
               ))}

@@ -1,6 +1,6 @@
 import { message } from "./messages";
 import { useState } from "react";
-import { api, Row, t, num, download, useData } from "./core";
+import { api, classes, label, Row, t, num, download, useData } from "./core";
 import { ArrowRight, Radio } from "lucide-react";
 const transmitters: Record<number, [string, number, number]> = {
   143050000: ["GRAVES · Dijon, FR", 47.348, 5.5151],
@@ -31,7 +31,8 @@ function geometry(c: Row) {
     360;
   return (
     <p>
-      ≈ {num(dist, 0)} km · {num(bearing)}°{" "}
+      ≈ {num(c.units === "imperial" ? dist / 1.609344 : dist, 0)}{" "}
+      {c.units === "imperial" ? "mi" : "km"} · {num(bearing)}°{" "}
       {t("from true north to transmitter", "von geografisch Nord zum Sender")}
     </p>
   );
@@ -58,11 +59,57 @@ export function Setup({
   const cal = useData("calibration", 1800),
     status = useData("status", 2000),
     schema = useData("defaults", 0);
+  const [profileName, nameProfile] = useState("");
+  const [profiles, storeProfiles] = useState<string[]>(() =>
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith("ionwhistle.profile."))
+      .sort(),
+  );
+  async function loadProfile(key: string) {
+    try {
+      const values = await api(
+        "validate",
+        "POST",
+        JSON.parse(localStorage.getItem(key) || "null"),
+      );
+      set(values);
+      m(JSON.stringify(values.masks));
+      lang(values.language);
+      error("");
+    } catch {
+      error(t("Invalid profile", "Ungültiges Profil"));
+    }
+  }
+  async function saveProfile() {
+    try {
+      const key = "ionwhistle.profile." + profileName.trim();
+      if (localStorage.getItem(key) !== null) {
+        error(t("Choose a new name", "Neuen Namen wählen"));
+        return;
+      }
+      const values = await api("validate", "POST", {
+        ...c,
+        masks: JSON.parse(mask),
+      });
+      localStorage.setItem(key, JSON.stringify(values));
+      storeProfiles([...profiles, key].sort());
+      nameProfile("");
+      error("");
+    } catch {
+      error(
+        t(
+          "Check settings and browser storage",
+          "Einstellungen und Browserspeicher prüfen",
+        ),
+      );
+    }
+  }
   const change = (k: string, v: any) => {
     set({ ...c, [k]: v });
     if (k === "language") lang(v);
   };
   const names: Row = {
+    units: t("Distance and antenna units", "Entfernung und Antennenmaße"),
     station: t("Station name", "Stationsname"),
     country: t("Country", "Land"),
     region: "Region",
@@ -285,6 +332,7 @@ export function Setup({
     </>,
     <>
       {group("station country region timezone latitude longitude altitude")}
+      {field("units", ["metric", "imperial"], ["km · m", "mi · ft"])}
       <p>
         {t(
           "Optional coordinates stay on this server. Use an IANA zone such as Europe/Paris.",
@@ -330,7 +378,11 @@ export function Setup({
           "Half-wave dipole, each arm approximately",
           "Halbwellendipol, je Schenkel etwa",
         )}{" "}
-        {num(71.25e6 / c.frequency, 2)} m.{" "}
+        {num(
+          (71.25e6 / c.frequency) * (c.units === "imperial" ? 1 / 0.3048 : 1),
+          2,
+        )}{" "}
+        {c.units === "imperial" ? "ft" : "m"}.{" "}
         {t(
           "Try horizontal and vertical orientation. Keep clear of power lines, computers and chargers.",
           "Horizontale und vertikale Ausrichtung testen. Abstand zu Stromleitungen, Computern und Ladegeräten halten.",
@@ -455,6 +507,44 @@ export function Setup({
               ))}
             </div>
             {group("limit_mb days short_days updates")}
+            {c.level !== "beginner" && (
+              <details>
+                <summary>
+                  {t(
+                    "Shorter retention by reviewed or automatic class",
+                    "Kürzere Aufbewahrung je geprüfter oder automatischer Klasse",
+                  )}
+                </summary>
+                <p>
+                  {t(
+                    "Blank uses the overall limit. Favorites are protected. A review overrides the automatic class.",
+                    "Leer übernimmt die allgemeine Frist. Favoriten sind geschützt. Die Bewertung hat Vorrang.",
+                  )}
+                </p>
+                <div className="fields">
+                  {classes
+                    .filter((x) => x !== "Short Signal")
+                    .map((x) => (
+                      <label key={x}>
+                        {label(x)} · {t("days", "Tage")}
+                        <input
+                          type="number"
+                          min="1"
+                          max={c.days}
+                          placeholder={String(c.days)}
+                          value={c.class_days[x] ?? ""}
+                          onChange={(e) => {
+                            const values = { ...c.class_days };
+                            if (!e.target.value) delete values[x];
+                            else values[x] = Number(e.target.value);
+                            change("class_days", values);
+                          }}
+                        />
+                      </label>
+                    ))}
+                </div>
+              </details>
+            )}
           </section>
           {c.level !== "beginner" && (
             <section>
@@ -499,6 +589,48 @@ export function Setup({
                 "Die Datei enthält Koordinaten und Empfängerdaten. Vor dem Speichern alle Werte prüfen.",
               )}
             </p>
+            <p>
+              {t(
+                "Named profiles are stored in this browser, including location and device details. Only save on a trusted device.",
+                "Benannte Profile mit Standort und Gerätedaten bleiben in diesem Browser. Nur auf einem vertrauenswürdigen Gerät speichern.",
+              )}
+            </p>
+            <div className="bar wrap">
+              <input
+                placeholder={t("Profile name", "Profilname")}
+                maxLength={60}
+                value={profileName}
+                onChange={(e) => nameProfile(e.target.value)}
+              />
+              <button disabled={!profileName.trim()} onClick={saveProfile}>
+                {t("Save in browser", "Im Browser speichern")}
+              </button>
+            </div>
+            {profiles.map((key) => (
+              <div key={key} className="line">
+                <strong>{key.slice("ionwhistle.profile.".length)}</strong>
+                <button onClick={() => loadProfile(key)}>
+                  {t("Load draft", "Entwurf laden")}
+                </button>
+                <button
+                  onClick={() => {
+                    if (
+                      confirm(
+                        t(
+                          "Delete this browser profile?",
+                          "Dieses Browserprofil löschen?",
+                        ),
+                      )
+                    ) {
+                      localStorage.removeItem(key);
+                      storeProfiles(profiles.filter((k) => k !== key));
+                    }
+                  }}
+                >
+                  {t("Delete", "Löschen")}
+                </button>
+              </div>
+            ))}
             <button
               disabled={!schema}
               onClick={() => {

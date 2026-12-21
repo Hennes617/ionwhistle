@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-alpha.2 · Observer controls
+
+- Store named, validated drafts on a trusted browser and switch distance and antenna units.
+- Shorten retention by effective classification while preserving favorites and the general time limit.
+- Reuse waterfall rows between frames, label synthetic captures and show track duration and media units.
+- Add a reproducible whole-station benchmark. See the [verification report](VERIFICATION.md) for the initial baseline.
+
 ## 0.1.0-alpha.1 · Experimental preview
 
 - Added isolated synthetic, recorded and live station archives with a local setup wizard and bilingual monitoring UI.

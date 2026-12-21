@@ -60,7 +60,7 @@ If startup fails, inspect `docker compose ps` and `docker compose logs --tail 60
 For an isolated demo with Docker already installed, run the following command and browse to http://127.0.0.1:8080. It uses a dedicated volume, no USB device and no Docker socket. Choose an unused host port if 8080 is occupied.
 
 ```sh
-docker run --rm --init --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8080:8080 -v ionwhistle-preview:/app/data ghcr.io/hennes617/ionwhistle:0.1.0-alpha.1
+docker run --rm --init --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8080:8080 -v ionwhistle-preview:/app/data ghcr.io/hennes617/ionwhistle:0.1.0-alpha.2
 ```
 
 The host maintenance scripts manage Compose installations only. In a clean source checkout, use `git pull --ff-only && ./scripts/update.sh --local` after reviewing the incoming revision. Automatic stable release lookup excludes preview versions.

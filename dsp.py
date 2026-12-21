@@ -47,6 +47,8 @@ class Settings(
     altitude: float | None = Field(None, ge=-500, le=9000)
     level: Literal["beginner", "advanced", "expert"] = "beginner"
     language: Literal["en", "de"] = "en"
+    units: Literal["metric", "imperial"] = "metric"
+    class_days: dict[str, int] = Field(default_factory=dict, max_length=5)
     short_days: int = Field(7, ge=1, le=3650)
     audio_mb: int = Field(512, ge=1, le=50000)
     iq_mb: int = Field(1024, ge=1, le=50000)
@@ -86,6 +88,11 @@ class Settings(
 
     @model_validator(mode="after")
     def local(self):
+        if any(
+            name not in LABELS or not 1 <= days <= 3650
+            for name, days in self.class_days.items()
+        ):
+            raise ValueError("Invalid classification or retention period")
         try:
             ZoneInfo(self.timezone)
         except (ValueError, ZoneInfoNotFoundError):
