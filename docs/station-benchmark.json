@@ -1,0 +1,9 @@
+{
+  "system": "Linux ARM64, 2 vCPU, 3 GiB VM",
+  "version": "0.1.0-alpha.1",
+  "elapsed_s": 42.07,
+  "frames": 406,
+  "peak_RSS_MiB": 173.75,
+  "cpu_percent_single_core": 41.78,
+  "disconnects": 0
+}

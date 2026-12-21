@@ -57,3 +57,8 @@ A checked item has an implementation and local evidence. Open checks document mi
 
 - [x] Record implementation, remaining gaps, local commands, screenshots and benchmark evidence. Preserve the private upstream and its installation.
 - [ ] Publish a stable release report only after hardware, security and distribution checks have evidence.
+
+## Public preview evidence
+
+- [x] [Public repository](https://github.com/Hennes617/ionwhistle), [documentation](https://hennes617.github.io/ionwhistle/), [multi-architecture container](https://github.com/Hennes617/ionwhistle/pkgs/container/ionwhistle) and [preview downloads](https://github.com/Hennes617/ionwhistle/releases/tag/v0.1.0-alpha.1) are live. Private vulnerability reporting is enabled.
+- [x] Verified anonymous source installation, registry access, offline ARM64 startup, both release checksums and the hosted documentation. The [verification report](VERIFICATION.md) records limits and evidence. Stable distribution remains open.

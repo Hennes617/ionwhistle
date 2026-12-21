@@ -77,3 +77,15 @@ USB discovery opens each accessible tuner briefly to read gain steps. Listed rat
 ## Transmitter profile provenance
 
 The [Dourbes beacon operator](https://brams.aeronomie.be/brams-network/dourbes-beacon) specifies 49.970 MHz, right-hand circular polarization and 50.0972° N, 4.5847° E. [Dolinský, Dorotovič and Vidovenec, IMC 2014](https://www.imo.net/imcs/imc2014/imc2014_dolinsky.pdf) report 143.050 MHz and 47.3480° N, 5.5151° E for GRAVES. These are historical or published reference data. Neither operational status nor coverage is inferred. The wizard computes spherical great-circle distance and initial azimuth to the transmitter. A scatter point may lie well away from this bearing.
+
+## Whole-station benchmark
+
+On a disposable ARM64 Linux VM with two virtual CPUs and 3 GiB RAM, the 0.1.0-alpha.1 process used 41.78% of one core over 42.07 seconds. Sampled peak RSS was 173.75 MiB. A single client received 406 spectra without a receiver disconnect. This includes synthetic IQ generation, API, SQLite and WebSocket serialization. Browser rendering and the client process are excluded. This short run does not predict Raspberry Pi performance or establish minimum memory requirements.
+
+To reproduce, start a separate Docker Compose demo without a password, leave the 2.4 MS/s defaults unchanged and wait until the station is receiving. From the project directory run
+
+```sh
+docker compose exec -T station python - < scripts/measure_station.py
+```
+
+The client samples server RSS on every message, requests the status and six recent events every 20 spectra and measures user plus system CPU time. [Recorded result](docs/station-benchmark.json).

@@ -10,9 +10,11 @@ Ionwhistle is a self-hosted radio observatory for meteor scatter. Watch a weak r
 
 ![Overview with synthetic signals](docs/overview.png)
 
+[Observer’s guide and interactive demo](https://hennes617.github.io/ionwhistle/) · [Alpha release and SHA-256 files](https://github.com/Hennes617/ionwhistle/releases/tag/v0.1.0-alpha.1) · [Container images](https://github.com/Hennes617/ionwhistle/pkgs/container/ionwhistle)
+
 ## First observation
 
-Install Git, Python 3.9+ and Docker with Compose. With a checkout available, run `./scripts/install.sh` inside the project. The full clone-and-build command requires access to the repository.
+Install Git, Python 3.9+ and Docker with Compose. With a checkout available, run `./scripts/install.sh` inside the project. The public source installer needs no GitHub account.
 
 ```sh
 git clone https://github.com/Hennes617/ionwhistle.git && cd ionwhistle && ./scripts/install.sh
@@ -20,9 +22,9 @@ git clone https://github.com/Hennes617/ionwhistle.git && cd ionwhistle && ./scri
 
 Open the loopback address printed by the installer. Click **Try demo**. After two seconds of background estimation, watch the narrow drifting echoes and the persistent vertical line. Open **Events**, choose an event, add a note and save your review. Use **Settings → Restart setup** to configure your own input. An explicit source change may start reception. Keep your own receiver disconnected until you are ready.
 
-[Complete illustrated guide and interactive synthetic waterfall](docs/index.html) · [Installation, backup and recovery](DEPLOYMENT.md) · [Signal processing](DSP.md) · [Project status](TASKS.md)
+[Offline guide source](docs/index.html) · [Installation, backup and recovery](DEPLOYMENT.md) · [Signal processing](DSP.md) · [Project status](TASKS.md) · [Verification report](VERIFICATION.md)
 
-The local HTML guide opens directly in a browser. On Linux use a local Docker Engine. On a Mac use Docker Desktop or Colima. On Windows run the scripts in WSL2. CasaOS and Portainer manifests require a published image or a locally built substitute.
+The local HTML guide opens directly in a browser. On Linux use a local Docker Engine. On a Mac use Docker Desktop or Colima. On Windows run the scripts in WSL2. The CasaOS and Portainer manifests reference the experimental image.
 
 ## What's included
 
