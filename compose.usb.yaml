@@ -1,0 +1,6 @@
+services:
+  station:
+    devices:
+      - "${RTL_DEVICE:?Set RTL_DEVICE to one USB device node}:${RTL_DEVICE}:rw"
+    group_add:
+      - "${RTL_GROUP:?Set RTL_GROUP to the numeric group owning that node}"

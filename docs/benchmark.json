@@ -1,0 +1,20 @@
+{
+  "os": "Darwin",
+  "machine": "arm64",
+  "python": "3.13.7",
+  "rate": 2400000,
+  "seconds": 21,
+  "elapsed": 21.005,
+  "cpu_seconds": 4.141,
+  "cpu_one_core_percent": 19.71,
+  "peak_rss_mib": 152.58,
+  "classes": [
+    "Short Signal",
+    "Probable Meteor",
+    "Short Signal",
+    "Probable Meteor",
+    "Probable Meteor",
+    "Aircraft-like Reflection",
+    "Interference"
+  ]
+}

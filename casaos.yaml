@@ -1,0 +1,44 @@
+name: ionwhistle
+services:
+  station:
+    image: ghcr.io/hennes617/ionwhistle:0.1.0
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    environment:
+      STATION_PASSWORD: ${STATION_PASSWORD:-}
+      STATION_HOSTS: ${STATION_HOSTS:-localhost,127.0.0.1,::1}
+    ports:
+      - "127.0.0.1:${ION_PORT:-8080}:8080"
+    volumes:
+      - archive:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+    x-casaos:
+      ports:
+        - container: "8080"
+          description:
+            en_us: Local observatory dashboard
+volumes:
+  archive: {}
+x-casaos:
+  architectures: [amd64, arm64]
+  main: station
+  scheme: http
+  index: /
+  port_map: "8080"
+  category: Utilities
+  title:
+    en_us: Ionwhistle
+  description:
+    en_us: Local meteor echo candidate detection and SDR archive
+    de_de: Lokale Erkennung und Archivierung von Meteorecho-Kandidaten

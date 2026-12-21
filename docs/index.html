@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ionwhistle · Observer’s guide</title>
+    <meta
+      name="description"
+      content="Install a local radio meteor station, understand forward scatter and review candidate echoes."
+    />
+    <link rel="icon" href="mark.svg" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0c131d;
+        --fg: #e4edf5;
+        --body: #b5c5d6;
+        --line: #253647;
+        --accent: #60e2c6;
+        --panel: #111d2a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--body);
+        font:
+          16px/1.65 Inter,
+          system-ui,
+          sans-serif;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 4px;
+      }
+      a:hover {
+        color: white;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+      header {
+        height: 68px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 5vw;
+      }
+      header a {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        font-size: 14px;
+        text-decoration: none;
+      }
+      header strong {
+        font-size: 19px;
+        color: var(--fg);
+        letter-spacing: -0.7px;
+      }
+      .wrap {
+        display: grid;
+        grid-template-columns: 212px minmax(0, 800px);
+        gap: clamp(34px, 6vw, 96px);
+        max-width: 1190px;
+        padding: 0 28px;
+        margin: auto;
+      }
+      aside {
+        position: sticky;
+        top: 0;
+        max-height: 100vh;
+        overflow: auto;
+        align-self: start;
+        padding: 44px 0;
+      }
+      nav a {
+        display: block;
+        color: var(--body);
+        font-size: 14px;
+        line-height: 1.35;
+        padding: 7px 0;
+        text-decoration: none;
+      }
+      nav a.active {
+        color: var(--accent);
+      }
+      small,
+      .eyebrow {
+        display: block;
+        font:
+          600 11px/1.7 ui-monospace,
+          monospace;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      nav small {
+        margin: 22px 0 7px;
+      }
+      nav small:first-child {
+        margin-top: 0;
+      }
+      main {
+        min-width: 0;
+        padding: 52px 0 88px;
+      }
+      h1,
+      h2,
+      h3,
+      strong,
+      dt,
+      summary {
+        color: var(--fg);
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.16;
+        letter-spacing: -0.035em;
+        margin: 12px 0 18px;
+        font-weight: 625;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 56px);
+      }
+      h2 {
+        font-size: 29px;
+      }
+      h3 {
+        font-size: 19px;
+        margin-top: 30px;
+      }
+      section {
+        margin-top: 50px;
+        border-top: 1px solid var(--line);
+        padding-top: 32px;
+        scroll-margin-top: 12px;
+      }
+      #start {
+        margin: 0;
+        border: 0;
+        padding: 0;
+      }
+      p,
+      li {
+        max-width: 76ch;
+      }
+      li + li {
+        margin-top: 9px;
+      }
+      ol,
+      ul {
+        padding-left: 22px;
+      }
+      li::marker {
+        color: var(--accent);
+      }
+      .lead {
+        font-size: 19px;
+        line-height: 1.55;
+        max-width: 65ch;
+      }
+      figure {
+        margin: 28px 0;
+      }
+      figure img,
+      canvas,
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+      }
+      figcaption,
+      footer {
+        font-size: 13px;
+        color: #99aec2;
+        margin-top: 10px;
+      }
+      code,
+      pre,
+      output {
+        font:
+          14px/1.6 ui-monospace,
+          monospace;
+        color: #cdf5eb;
+      }
+      code {
+        overflow-wrap: anywhere;
+      }
+      pre {
+        background: var(--panel);
+        padding: 16px;
+        overflow: auto;
+        border-left: 2px solid var(--accent);
+      }
+      pre code {
+        overflow-wrap: normal;
+      }
+      dt {
+        font-weight: 600;
+        margin-top: 18px;
+      }
+      dd {
+        margin: 3px 0 0;
+      }
+      details {
+        border-bottom: 1px solid var(--line);
+        padding: 14px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 550;
+      }
+      .controls {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 15px 0;
+        font-size: 14px;
+      }
+      input {
+        accent-color: var(--accent);
+        vertical-align: middle;
+        max-width: 100%;
+      }
+      button {
+        background: var(--panel);
+        border: 1px solid #37546b;
+        color: var(--fg);
+        border-radius: 4px;
+        padding: 7px 11px;
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .tip {
+        border-left: 2px solid #e3b871;
+        padding: 2px 0 2px 16px;
+      }
+      .skip {
+        position: absolute;
+        left: -2000px;
+      }
+      .skip:focus {
+        left: 10px;
+        top: 10px;
+        background: var(--bg);
+      }
+      @media (max-width: 820px) {
+        .wrap {
+          display: block;
+          padding: 0 20px;
+        }
+        aside {
+          position: static;
+          padding: 18px 0;
+          border-bottom: 1px solid var(--line);
+        }
+        nav {
+          display: flex;
+          overflow: auto;
+          gap: 20px;
+          white-space: nowrap;
+        }
+        nav small {
+          display: none;
+        }
+        main {
+          padding-top: 28px;
+        }
+        body {
+          font-size: 15px;
+        }
+        header {
+          height: 57px;
+        }
+        header a {
+          font-size: 13px;
+        }
+        h2 {
+          font-size: 25px;
+        }
+        section {
+          margin-top: 36px;
+          padding-top: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#start" class="skip">Skip navigation</a>
+    <header>
+      <a href="#start"
+        ><img src="mark.svg" alt="" width="31" height="31" /><strong
+          >Ionwhistle</strong
+        ></a
+      ><a href="https://github.com/Hennes617/ionwhistle">Source on GitHub ↗</a>
+    </header>
+    <div class="wrap">
+      <aside>
+        <nav aria-label="Guide">
+          <small>Set up</small>
+          <a href="#start">Getting started</a><a href="#install">Installation</a
+          ><a href="#hardware">Hardware guide</a><a href="#buy">Buying guide</a
+          ><a href="#antenna">Antenna guide</a>
+          <small>Observe</small>
+          <a href="#first">First detection</a
+          ><a href="#waterfall">Read a waterfall</a
+          ><a href="#config">Configuration</a
+          ><a href="#science">Scientific background</a>
+          <small>Maintain</small>
+          <a href="#api">API reference</a
+          ><a href="#troubleshooting">Troubleshooting</a><a href="#faq">FAQ</a
+          ><a href="#updates">Updating</a
+          ><a href="#backups">Backup &amp; restore</a>
+          <small>Develop</small>
+          <a href="#dev">Local development</a
+          ><a href="#contribute">Contributing</a>
+        </nav>
+      </aside>
+      <main>
+        <section id="start">
+          <span class="eyebrow">Observer’s guide · 0.1</span>
+          <h1>Listen for meteor echoes</h1>
+          <p class="lead">
+            An incoming meteoroid leaves a trail of free electrons. For a
+            moment, a distant radio signal can scatter from that trail into your
+            antenna. Ionwhistle records these fleeting signals for you to
+            review.
+          </p>
+          <figure>
+            <img
+              src="overview.png"
+              alt="Ionwhistle running in demo mode with a spectrum and scrolling waterfall"
+            />
+            <figcaption>
+              Station overview with synthetic data. Your station processes
+              signals on your own computer.
+            </figcaption>
+          </figure>
+          <p>
+            Start without a receiver.
+            <a href="#waterfall">Try the interactive trace viewer</a> below, or
+            <a href="#install">install the full application</a> and choose
+            <strong>Try demo</strong>. Wait for the detector to learn the
+            background. Open an event and compare the trace with the original
+            classification.
+          </p>
+          <p>
+            The demo uses the same detector as live reception. Demo, recorded
+            input and live observations have separate archives. Switching back
+            brings the earlier archive into view.
+          </p>
+        </section>
+        <section id="install">
+          <small>01 / Set up</small>
+          <h2>Installation</h2>
+          <p>
+            Docker runs the application and its dependencies in a container.
+            Compose keeps the local port, storage and permissions together.
+            Start with a 64-bit AMD64 or ARM64 Linux environment, such as
+            Debian, Ubuntu or Raspberry Pi OS. On macOS use Docker Desktop with
+            Linux containers. On Windows run these commands inside a Linux
+            distribution with WSL 2 and Docker Desktop integration enabled.
+          </p>
+          <ol>
+            <li>
+              Install
+              <a href="https://docs.docker.com/get-started/get-docker/"
+                >Docker</a
+              >
+              with the Compose plugin, Git and Python 3.9 or later. Open
+              Terminal. A terminal runs the commands you paste after you press
+              Enter.
+            </li>
+            <li>
+              Check that Docker is running and your account has access. Both
+              commands should print information about your installation.
+            </li>
+          </ol>
+          <pre><code>docker info
+docker compose version</code></pre>
+          <p>
+            From a directory where you keep projects, download the source and
+            build the station. This step needs internet access and may take
+            several minutes. If you already have the project folder, run only
+            the installer from inside it.
+          </p>
+          <pre><code>git clone https://github.com/Hennes617/ionwhistle.git &amp;&amp; cd ionwhistle &amp;&amp; ./scripts/install.sh</code></pre>
+          <p>
+            Open the address printed at the end, usually
+            <code>http://127.0.0.1:8080/</code>. The installer checks ports from
+            8080 to 8179. Keep the project directory for maintenance commands.
+            The database lives in a Docker volume, separate from the source.
+          </p>
+          <h3>Using another computer</h3>
+          <p>
+            Loopback addresses refer to the current machine. For a headless
+            server, open an SSH tunnel from your laptop. Replace
+            <code>user@server</code> with your login and the last port with the
+            one the installer printed. Leave the shell open and visit
+            <code>http://127.0.0.1:8080/</code> on your laptop.
+          </p>
+          <pre><code>ssh -L 8080:127.0.0.1:8080 user@server</code></pre>
+          <p>
+            To require a local password, set <code>STATION_PASSWORD</code> in
+            the project’s <code>.env</code> file, then run
+            <code>docker compose up -d</code>. Sign in as <code>station</code>.
+            Basic authentication needs an encrypted tunnel or HTTPS outside
+            loopback. Keep <code>.env</code> private.
+            <code>STATION_HOSTS</code> allows additional request hostnames,
+            separated by commas. It does not publish ports.
+          </p>
+          <p>
+            For CasaOS and Portainer, inspect <code>casaos.yaml</code> and
+            <code>portainer.yaml</code> before importing. Confirm the image is
+            available on the target machine and check the port binding. Run a
+            single station against each volume.
+          </p>
+        </section>
+        <section id="hardware">
+          <h2>Hardware guide</h2>
+          <p>
+            An SDR, or software-defined radio, digitizes part of the radio
+            spectrum for software to process. Choose one input in the setup
+            assistant. Saving a change restarts reception.
+          </p>
+          <dl>
+            <dt>RTL-TCP · local network</dt>
+            <dd>
+              Run an RTL-TCP server on the computer with the receiver. Enter
+              that computer’s private address or hostname and service port,
+              usually 1234. Inside Docker, localhost means the container. Close
+              other radio clients first. Most servers accept a single
+              connection. At 2.4 million complex samples per second the stream
+              needs about 4.8 MB/s before overhead. Prefer wired Ethernet.
+            </dd>
+            <dt>Direct USB · experimental on Linux</dt>
+            <dd>
+              Use <code>lsusb</code> to identify the bus and device numbers.
+              Look up the corresponding node under <code>/dev/bus/usb</code> and
+              its numeric group with <code>ls -ln</code>. Add
+              <code>RTL_DEVICE</code> and <code>RTL_GROUP</code> to
+              <code>.env</code> with that path and group number. Enable the
+              overlay below, then choose USB, scan and select a unique serial.
+              Recheck the device path after unplugging a receiver.
+            </dd>
+          </dl>
+          <pre><code>docker compose -f compose.yaml -f compose.usb.yaml up -d</code></pre>
+          <dl>
+            <dt>Replay · pre-recorded samples</dt>
+            <dd>
+              Set <code>REPLAY_FILE</code> in <code>.env</code> to an absolute
+              path readable by container user 10001. Use interleaved unsigned
+              8-bit I and Q bytes, with no header, captured at the configured
+              hardware rate. The signal should lie one quarter of the sample
+              rate above the tuner center at zero shift. Select replay in the
+              assistant after enabling the overlay. Playback stops at end of
+              file.
+            </dd>
+          </dl>
+          <pre><code>docker compose -f compose.yaml -f compose.replay.yaml up -d</code></pre>
+          <p>
+            Keep the same overlay active for maintenance. On Linux and macOS,
+            set <code>COMPOSE_FILE=compose.yaml:compose.usb.yaml</code> or
+            <code>COMPOSE_FILE=compose.yaml:compose.replay.yaml</code> in
+            <code>.env</code>. A saved event IQ file uses complex float32 at 12
+            kS/s and cannot be replayed as raw tuner input.
+          </p>
+        </section>
+        <section id="buy">
+          <h2>Buying guide</h2>
+          <p>
+            First identify a suitable transmitter and confirm that local
+            observers receive echoes. Then check the receiver’s tuning range,
+            operating system driver, antenna connector and available space. A
+            receiver that covers 143 MHz may need a different antenna for 50
+            MHz.
+          </p>
+          <p>
+            For a first station, look for a receive-only RTL2832U device with
+            documented <code>librtlsdr</code> compatibility, manual gain control
+            and a stable oscillator. Check the exact revision and tuner before
+            buying. RTL-SDR Blog V3/V4, Nooelec NESDR and R820T, R820T2 or R828D
+            variants require compatible drivers. No individual device has been
+            certified by this project. Airspy, SDRplay, HackRF, SoapySDR and
+            SDR++ Server have no native adapter here.
+          </p>
+          <p>
+            Budget for low-loss coax, matching connectors and a secure mount.
+            Try a simple dipole before buying additional amplification. A
+            preamplifier can overload a receiver near strong local transmitters.
+          </p>
+        </section>
+        <section id="antenna">
+          <h2>Antenna guide</h2>
+          <p>
+            Start with two equally long conductors fed in the middle. A
+            practical estimate for each arm of a half-wave dipole is
+            <code>71.25 ÷ frequency in MHz</code> metres. Nearby materials and
+            conductor diameter change the resonant length.
+          </p>
+          <figure>
+            <svg
+              viewBox="0 0 660 185"
+              role="img"
+              aria-label="Two dipole arms with a central feed point. Each arm is about 50 centimetres at 143.05 MHz."
+            >
+              <g stroke="#60e2c6" stroke-width="7" stroke-linecap="round">
+                <path d="M60 80H319M341 80H600" />
+              </g>
+              <g stroke="#90abc1" stroke-width="2" fill="none">
+                <path d="M319 82L327 100V159M341 82L333 100V159" />
+                <path
+                  d="M60 32V48M60 40H319M319 32V48M341 32V48M341 40H600M600 32V48"
+                />
+              </g>
+              <g
+                font-family="system-ui,sans-serif"
+                font-size="16"
+                fill="#cfe2f3"
+              >
+                <text x="185" y="26" text-anchor="middle">≈ 50 cm</text>
+                <text x="470" y="26" text-anchor="middle">≈ 50 cm</text>
+                <text x="352" y="145">Coax to receiver</text>
+                <text x="60" y="145">143.050 MHz</text>
+              </g>
+            </svg>
+            <figcaption>
+              A dipole for BRAMS at 49.97 MHz needs about 1.43 m per arm.
+            </figcaption>
+          </figure>
+          <p>
+            A dipole receives best broadside to its wire. Rotation changes which
+            polarization it receives. Compare horizontal and vertical positions
+            over similar observing periods. The direction to the transmitter is
+            a starting point because the scattering trail can be elsewhere. Keep
+            clear of electrical lines. Test at ground level away from chargers
+            and computers before planning a permanent outdoor installation.
+          </p>
+        </section>
+        <section id="first">
+          <small>02 / Observe</small>
+          <h2>Your first detection</h2>
+          <ol>
+            <li>
+              Choose your language, experience level and receiver. Give your
+              station a name. Optional coordinates enable approximate distance
+              and true bearing. The station stores them locally.
+            </li>
+            <li>
+              Choose <strong>GRAVES</strong> near Dijon, France at 143.050 MHz,
+              <strong>BRAMS</strong> at Dourbes, Belgium at 49.970 MHz, or a
+              suitable local beacon. Both presets target European observations.
+              Neither guarantees reception.
+            </li>
+            <li>
+              Apply the source and allow at least ten seconds for the signal
+              check. Clipping means samples are hitting the receiver’s limits.
+              Reduce gain and repeat if clipping persists. Use the suggested
+              threshold as a starting point. Only adjust parts per million (PPM)
+              against a known frequency reference.
+            </li>
+            <li>
+              Start observing. Check that the selected source is live. Look for
+              an abrupt narrow trace, then open its event and read the detection
+              reason. Save an interesting event as a favorite and record what
+              you saw in a note.
+            </li>
+            <li>
+              Review longer tracks, interference and short signals separately.
+              Compare similar periods on multiple days. A quiet hour alone
+              cannot diagnose a faulty antenna.
+            </li>
+          </ol>
+        </section>
+        <section id="waterfall">
+          <h2>Read a waterfall</h2>
+          <p>
+            The spectrum is one snapshot of signal level across frequency. Stack
+            snapshots with the newest at the top and you get a waterfall. A
+            fixed frequency draws a vertical stripe. A drifting signal bends
+            sideways. A pulse affecting many frequencies draws a horizontal
+            line.
+          </p>
+          <figure>
+            <small>Interactive example · synthetic data only</small>
+            <div class="controls" id="traces">
+              <button aria-pressed="true">Echo</button
+              ><button aria-pressed="false">Aircraft-like</button
+              ><button aria-pressed="false">Impulse</button>
+            </div>
+            <canvas
+              id="sample"
+              width="930"
+              height="340"
+              role="img"
+              aria-label="Synthetic waterfall with a short fading trace and a continuous vertical carrier"
+            ></canvas>
+            <div class="controls">
+              <label
+                >Highlight above
+                <input
+                  id="threshold"
+                  type="range"
+                  min="6"
+                  max="30"
+                  value="13"
+                />
+                <output id="db">13 dB</output></label
+              >
+            </div>
+            <figcaption id="caption" aria-live="polite">
+              A brief, curved echo fades into the background. The vertical line
+              is a persistent carrier.
+            </figcaption>
+          </figure>
+          <p>
+            Move the slider until the weaker part of the trace disappears. This
+            illustration highlights cells by level. The station also adapts to
+            noise and suppresses persistent carriers. In the live view, dotted
+            lines delimit the search band. Adjust zoom and pan to inspect a
+            track. Pausing the display leaves the detector running.
+          </p>
+        </section>
+        <section id="config">
+          <h2>Configuration reference</h2>
+          <p>
+            Start with Balanced. Change one parameter at a time, note the UTC
+            time and compare the next observing session. Export a private JSON
+            profile before experimenting. Profile files may include your
+            location, device serial and host.
+          </p>
+          <dl>
+            <dt>Station and input</dt>
+            <dd>
+              <code>source</code> accepts demo, tcp, usb or replay. Set
+              <code>host</code> and <code>port</code> for TCP, or
+              <code>serial</code> for USB. <code>frequency</code> is the nominal
+              signal frequency in Hz. Use <code>timezone</code> names such as
+              Europe/Paris. Stored event times remain UTC.
+              <code>demo_drop</code> simulates outages only in demo mode.
+            </dd>
+            <dt>Gain and tuning</dt>
+            <dd>
+              Start at 32.8 dB and 0 ppm. The tuner can round the requested gain
+              to a supported step. Available sample rates are 1.2, 1.8 and 2.4
+              MS/s. A higher hardware rate costs more CPU and network bandwidth.
+              The internal rate remains 12 kS/s.
+            </dd>
+            <dt>Detection</dt>
+            <dd>
+              <code>threshold</code> is the peak excess over the per-bin
+              background. Conservative uses 16 dB, Balanced 13 dB and Sensitive
+              11 dB. Lowering it can increase false detections.
+              <code>band</code> spans ±1800 Hz by default.
+              <code>minimum_ms</code> counts hit time, initially 80 ms.
+              <code>merge_ms</code> joins hits across gaps shorter than 240 ms
+              by default.
+            </dd>
+            <dt>FFT and overlap</dt>
+            <dd>
+              The fast Fourier transform (FFT) divides a block of samples into
+              frequency bins. At 1024 samples the spacing is about 11.72 Hz,
+              with an 85.3 ms window. A 20 ms hop gives about 77% overlap.
+              Larger transforms separate nearby tones but smear brief changes.
+              Choose Hann, Hamming or Blackman weighting.
+            </dd>
+            <dt>Expert controls</dt>
+            <dd>
+              <code>noise_seconds</code> controls adaptation speed.
+              <code>carrier_limit</code> excludes sustained occupancy, initially
+              0.86. <code>masks</code> excludes frequency offsets in Hz, for
+              example <code>[[100,150]]</code>. <code>shift_hz</code> changes
+              the digital mixing offset. <code>filter_cutoff</code> scales the
+              FIR low-pass cutoff relative to the output Nyquist frequency.
+              <code>drift_limit</code> bounds residual spread around the fitted
+              line. <code>strong_margin</code> is the extra peak SNR needed for
+              a probable candidate.
+            </dd>
+            <dt>Archive</dt>
+            <dd>
+              Each archive has a 2048 MB target. Default retention is 90 days
+              and seven days for unreviewed short signals. At most 500 ordinary
+              unreviewed short signals are kept. Favorites are protected during
+              cleanup. PNG, audio and IQ have separate limits of 512, 512 and
+              1024 MB. Audio and IQ are off initially. Per recorded second,
+              audio adds roughly 24 kB and complex samples add 96 kB, plus file
+              overhead. Short signals never keep IQ. SQLite temporary files,
+              backups and other archives need extra space.
+            </dd>
+          </dl>
+          <p>
+            Inspect <code>/openapi.json</code> on your server for the full
+            settings schema and field limits. A rejected configuration leaves
+            the active configuration unchanged.
+          </p>
+        </section>
+        <section id="science">
+          <h2>Scientific background</h2>
+          <p>
+            Forward scatter depends on the geometry between transmitter, trail
+            and receiver. Only some trails send measurable energy toward your
+            station. Observed frequency offsets can include oscillator error and
+            trail motion. A single receiver cannot reconstruct a unique
+            trajectory from this trace.
+          </p>
+          <p>
+            The receiver shifts the target toward zero frequency and filters
+            before reducing the sample rate in three stages. It learns a
+            separate background level in each FFT bin over roughly two seconds,
+            then applies clipped adaptive updates. Signal-to-noise ratio (SNR)
+            here means the excess in dB over that estimated background.
+          </p>
+          <p>
+            The detector follows the strongest usable bin. Broadband impulses
+            and long stationary signals can be classified as interference. Long
+            smooth tracks can resemble aircraft reflections. Overlapping echoes
+            can merge or exchange tracks. “Probable” and “Possible” are
+            rule-based candidate labels. A manual review is an observer’s
+            judgement. No calibrated probabilities are available.
+          </p>
+          <p>
+            Compare candidate counts per observed hour, including quiet
+            sessions. For example, six candidates during thirty minutes and
+            twelve during an hour both give twelve per observed hour. Check
+            coverage, gaps, changed gain and retention before interpreting a
+            trend. A missing interval gives no rate. Cleanup can remove events
+            before their session records expire.
+          </p>
+          <p>
+            Further reading includes the
+            <a href="https://brams.aeronomie.be/more/radio-meteor"
+              >BRAMS explanation of forward scatter</a
+            >,
+            <a href="https://brams.aeronomie.be/"
+              >Dourbes beacon specifications</a
+            >,
+            <a
+              href="https://brams.aeronomie.be/brams-network/receiving-stations"
+              >BRAMS receiving station designs</a
+            >
+            and section 6.3 of the
+            <a
+              href="https://www.imo.net/files/books/Handbook_for_meteors_observers.pdf#page=123"
+              >International Meteor Organization handbook</a
+            >.
+          </p>
+        </section>
+        <section id="api">
+          <small>03 / Maintain</small>
+          <h2>API reference</h2>
+          <p>
+            Use the address printed by the installer. Routes below are relative
+            to <code>/api/v1</code>. All writes and USB discovery require
+            <code>X-Station: 1</code>. Use the station’s HTTP Basic credentials
+            if enabled. Only the health check is exempt. The machine-readable
+            OpenAPI schema is at the server root under
+            <code>/openapi.json</code>.
+          </p>
+          <pre><code>curl 'http://127.0.0.1:8080/api/v1/status'
+curl 'http://127.0.0.1:8080/api/v1/events?classification=Meteor&amp;format=csv' -o candidates.csv</code></pre>
+          <dl>
+            <dt>GET /health · /status · /diagnostics · /storage</dt>
+            <dd>
+              Check process health, connection status, allowlisted diagnostics
+              or media usage. A healthy service can have a disconnected
+              receiver. Review even the sanitized report before sharing.
+            </dd>
+            <dt>GET /settings · PUT /settings · POST /settings/test</dt>
+            <dd>
+              Read or replace the full profile. Omitted values revert to
+              defaults. The test checks the active stream or requests a
+              reconnect. GET /devices explicitly scans USB. GET /calibration
+              returns current measurements after warm-up.
+            </dd>
+            <dt>GET /spectrum · WebSocket /live · GET /decisions</dt>
+            <dd>
+              Read one FFT or subscribe to snapshots. A null frame means no
+              usable data yet. <code>start</code> and <code>bin</code> give the
+              first offset and spacing in Hz. Decisions include rejected peaks,
+              rate-limited per reason.
+            </dd>
+            <dt>GET /events · /events/{id}</dt>
+            <dd>
+              List newest first using <code>limit</code> (1–1000) and
+              <code>offset</code>. Filter by <code>day</code>,
+              <code>after</code>, <code>before</code>, <code>snr</code>,
+              <code>classification</code>, <code>favorite</code>,
+              <code>reviewed</code>, <code>q</code> and min/max duration or
+              Doppler. Use <code>format=csv</code> or
+              <code>format=json</code> for all matching records. Details include
+              parameters and trace triples of seconds, Hz and dB. Append
+              <code>/png</code>, <code>/audio</code> or <code>/iq</code> for
+              retained media.
+            </dd>
+            <dt>PATCH /events/{id}</dt>
+            <dd>
+              Send a partial JSON object such as
+              <code>{"favorite":true,"notes":"Check nearby carrier"}</code>. Use
+              <code>{"classification":null}</code> to remove a manual
+              classification.
+            </dd>
+            <dt>GET /analytics · /stats/{period} · /gaps</dt>
+            <dd>
+              Use hourly, daily, weekly, monthly or yearly and
+              <code>days</code> for the lookback. Buckets are UTC.
+              <code>observed</code> is measured in seconds.
+              <code>candidates</code> excludes reviewed records and
+              <code>confirmed</code> counts manual meteor labels. The rate
+              combines both.
+            </dd>
+            <dt>GET /updates</dt>
+            <dd>
+              When enabled, checks the latest stable GitHub release. Returns
+              version, notes and URL for an available update, otherwise null.
+            </dd>
+          </dl>
+        </section>
+        <section id="troubleshooting">
+          <h2>Troubleshooting</h2>
+          <dl>
+            <dt>The page will not open</dt>
+            <dd>
+              Run <code>docker compose ps</code> from the project directory.
+              Verify the printed port and tunnel. Check
+              <code>docker compose logs --tail 60 station</code> privately. If
+              the port is occupied, edit <code>ION_PORT</code> in
+              <code>.env</code> and run <code>docker compose up -d</code>.
+            </dd>
+            <dt>Connection refused or repeated gaps</dt>
+            <dd>
+              Check the receiver host, port and competing clients. Try wired
+              Ethernet and lower the hardware rate. Verify that demo works
+              before changing DSP settings.
+            </dd>
+            <dt>USB scan is empty or busy</dt>
+            <dd>
+              Check the node path, numeric group, driver version and any active
+              DVB television driver. Close competing clients and recreate the
+              container after a device path change. Avoid privileged mode.
+            </dd>
+            <dt>Strong vertical lines or too many detections</dt>
+            <dd>
+              Move chargers away, reduce gain if clipping is present and raise
+              the threshold one step. Mask only known persistent signals. A wide
+              mask can hide genuine echoes.
+            </dd>
+            <dt>Storage warning</dt>
+            <dd>
+              Check the Docker volume, host disk and backups separately. Export
+              and review favorites, shorten retention or disable IQ. Protected
+              events can prevent new recordings when the budget is full.
+            </dd>
+          </dl>
+        </section>
+        <section id="faq">
+          <h2>Frequently asked questions</h2>
+          <details>
+            <summary>Can I observe offline?</summary>
+            <p>
+              Yes. Once installed, the station runs without a cloud account. A
+              network receiver still needs local connectivity. Downloads and
+              optional release checks need internet access.
+            </p>
+          </details>
+          <details>
+            <summary>Can I observe during the day?</summary>
+            <p>
+              Yes. Radio reception does not require darkness or a clear optical
+              sky. Transmitter operation, interference and scattering geometry
+              matter.
+            </p>
+          </details>
+          <details>
+            <summary>Why does the tuner show a lower frequency?</summary>
+            <p>
+              At 2.4 MS/s the target sits 600 kHz above the tuner center to
+              avoid its DC spike. The software shifts it back before detection.
+            </p>
+          </details>
+          <details>
+            <summary>Can I send someone my settings?</summary>
+            <p>
+              Review and remove station names, coordinates, serial numbers,
+              network addresses and notes first. For support, start with the
+              sanitized diagnostics report.
+            </p>
+          </details>
+        </section>
+        <section id="updates">
+          <h2>Updating</h2>
+          <p>
+            The optional check contacts GitHub when requested by the dashboard
+            and caches a successful result for a day. You choose when to update.
+            For a trusted local checkout, obtain the reviewed source changes
+            first, then rebuild from that folder.
+          </p>
+          <pre><code>./scripts/update.sh --local</code></pre>
+          <p>
+            After the first stable release, use
+            <code>./scripts/update.sh</code> to download the matching image
+            archive and verify its SHA-256 checksum and architecture. The
+            checksum comes from the same GitHub release. It detects corruption
+            but cannot authenticate a compromised publisher. Review any changes
+            to Compose and maintenance scripts separately.
+          </p>
+          <p>
+            The updater saves the databases before switching, checks schema
+            compatibility and waits for service health. Keep the previous image
+            and backups. To return to the preceding image and data, run
+            <code>./scripts/rollback.sh</code>. Verify reception after every
+            change. To remove the container and network while keeping stored
+            observations, run <code>./scripts/uninstall.sh</code>.
+          </p>
+        </section>
+        <section id="backups">
+          <h2>Backup and restore</h2>
+          <p>
+            Run the first command to make a new backup. Run the second only when
+            you intend to replace your current databases. Each operation briefly
+            interrupts reception.
+          </p>
+          <pre><code>./scripts/backup.sh my-station.zip</code></pre>
+          <pre><code>./scripts/restore.sh my-station.zip</code></pre>
+          <p class="tip">
+            Restore only your own trusted archives. The saved settings can
+            reconnect a receiver when the service restarts. Confirm which
+            hardware and network are accessible first.
+          </p>
+          <p>
+            Each ZIP contains the available live, demo and replay databases.
+            Store <code>.env</code> and external recordings separately. Allow
+            room for the backup on the host and two additional copies in the
+            volume during restore. Encrypt off-site copies. Check recovery using
+            an isolated installation and keep periodic backups outside the
+            station.
+          </p>
+        </section>
+        <section id="dev">
+          <small>04 / Develop</small>
+          <h2>Local development</h2>
+          <p>
+            Use a fresh checkout, Python 3.13 and Node.js 22. These commands
+            create an isolated Python environment, build the local UI and run
+            the test suites. Keep development data separate from an existing
+            station.
+          </p>
+          <pre><code>python3.13 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+npm ci
+npm run build
+npm test
+python -m pytest -q
+uvicorn app:factory --factory --host 127.0.0.1 --port 8080</code></pre>
+          <p>
+            Visit <code>http://127.0.0.1:8080/</code>. Run one worker per data
+            directory. FastAPI serves the built React files and versioned API. A
+            receiver thread reads 100 ms blocks, filters and transforms the
+            signal and writes events to SQLite. The browser only needs the
+            spectrum snapshots.
+          </p>
+        </section>
+        <section id="contribute">
+          <h2>Contributing</h2>
+          <p>
+            Read the
+            <a
+              href="https://github.com/Hennes617/ionwhistle/blob/main/CONTRIBUTING.md"
+              >contribution guide</a
+            >. Include a reproducible synthetic input and the expected result
+            when proposing detector changes. Report the exact device and driver
+            for hardware tests, omitting personal identifiers. Share security
+            findings privately through the process in
+            <a
+              href="https://github.com/Hennes617/ionwhistle/blob/main/SECURITY.md"
+              >SECURITY.md</a
+            >.
+          </p>
+          <footer>
+            Ionwhistle · MIT license ·
+            <a href="#start">Back to the beginning ↑</a>
+          </footer>
+        </section>
+      </main>
+    </div>
+    <script>
+      const canvas = document.querySelector("#sample"),
+        ctx = canvas.getContext("2d"),
+        slider = document.querySelector("#threshold"),
+        buttons = [...document.querySelectorAll("#traces button")];
+      const descriptions = [
+        "A brief, curved echo fades into the background. The vertical line is a persistent carrier.",
+        "A long, smooth drift can resemble an aircraft reflection. Duration alone cannot identify the cause.",
+        "A broadband pulse appears across many frequencies at once. Check for local electrical interference.",
+      ];
+      let kind = 0;
+      function plot() {
+        const threshold = Number(slider.value);
+        document.querySelector("#db").textContent = threshold + " dB";
+        document.querySelector("#caption").textContent = descriptions[kind];
+        canvas.setAttribute("aria-label", descriptions[kind]);
+        ctx.fillStyle = "#08121f";
+        ctx.fillRect(0, 0, 930, 340);
+        let seed = 123;
+        for (let j = 0; j < 90; j++)
+          for (let i = 0; i < 420; i++) {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            const t = (60 - j) / 32,
+              signal =
+                kind === 0
+                  ? t >= 0
+                    ? 30 *
+                      Math.exp(
+                        -t * 1.6 -
+                          Math.pow((i - 220 - 50 * Math.exp(-t * 4)) / 4, 2),
+                      )
+                    : 0
+                  : kind === 1
+                    ? 22 * Math.exp(-Math.pow((i - 320 + 2.6 * j) / 4, 2))
+                    : j === 52
+                      ? 22
+                      : 0;
+            const level =
+              (seed / 4294967296) * 6 +
+              Math.max(signal, 15 * Math.exp(-Math.pow((i - 85) / 2, 2)));
+            ctx.fillStyle =
+              level >= threshold
+                ? "hsl(" +
+                  (178 - Math.min(level - 6, 30) * 4) +
+                  ",79%," +
+                  (46 + level * 0.9) +
+                  "%)"
+                : "hsl(215,60%," + (7 + level * 1.5) + "%)";
+            ctx.fillRect(64 + 2 * i, 14 + 3 * j, 2, 3);
+          }
+        ctx.fillStyle = "#b7cde0";
+        ctx.font = "19px monospace";
+        ctx.textAlign = "center";
+        ["−2 kHz", "−1 kHz", "0 Hz", "+1 kHz", "+2 kHz"].forEach((label, i) =>
+          ctx.fillText(label, 86 + i * 199, 319),
+        );
+        ["0 s", "1 s", "2 s"].forEach((label, i) =>
+          ctx.fillText(label, 30, 30 + i * 96),
+        );
+      }
+      buttons.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            kind = i;
+            buttons.forEach((x) =>
+              x.setAttribute("aria-pressed", String(x === b)),
+            );
+            plot();
+          }),
+      );
+      slider.oninput = plot;
+      plot();
+      const links = [...document.querySelectorAll("nav a")];
+      const observer = new IntersectionObserver(
+        (items) => {
+          for (const item of items)
+            if (item.isIntersecting)
+              links.forEach((a) =>
+                a.classList.toggle("active", a.hash === "#" + item.target.id),
+              );
+        },
+        { rootMargin: "0px 0px -70% 0px" },
+      );
+      document
+        .querySelectorAll("main section")
+        .forEach((section) => observer.observe(section));
+    </script>
+  </body>
+</html>

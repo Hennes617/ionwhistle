@@ -1,0 +1,9 @@
+services:
+  station:
+    volumes:
+      - type: bind
+        source: ${REPLAY_FILE:?Set REPLAY_FILE to a CU8 recording}
+        target: /app/replay.cu8
+        read_only: true
+        bind:
+          create_host_path: false
