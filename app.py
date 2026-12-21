@@ -532,6 +532,12 @@ def create(path="data/station.db", start=True):
             (utc(cutoff),),
         )
         return dict(
+            quality=store.query(
+                """select strftime('%Y-%m-%dT%H:%M',bucket,'unixepoch') as bucket,
+                round(noise,2) as noise,clipping,carriers,samples
+                from quality where bucket>=? order by quality.bucket desc limit 144""",
+                (cutoff - 600,),
+            )[::-1],
             observed=observed,
             candidates_per_hour=(
                 store.query(

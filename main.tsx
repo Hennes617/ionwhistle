@@ -11,23 +11,11 @@ import {
   RadioTower,
   SunMoon,
   Orbit,
-  ArrowRight,
-  Activity,
 } from "lucide-react";
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./theme.css";
-import {
-  api,
-  base,
-  Row,
-  t,
-  locale,
-  num,
-  date,
-  useData,
-  download,
-} from "./core";
+import { api, Row, t, locale, num, date, useData, download } from "./core";
 import { span, hours } from "./model.mjs";
 import { Scope } from "./scope";
 import { Setup } from "./setup";
@@ -184,6 +172,40 @@ function Analytics() {
               })}
             </div>
           </section>
+          {a.quality?.length > 0 && (
+            <section>
+              <h3>
+                {t(
+                  "Receiver history · 10 minute intervals",
+                  "Empfangsverlauf · 10-Minuten-Intervalle",
+                )}
+              </h3>
+              <div className="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>UTC</th>
+                      <th>{t("Mean noise", "Mittleres Rauschen")}</th>
+                      <th>Max. clipping</th>
+                      <th>{t("Max. carriers", "Max. Träger")}</th>
+                      <th>n</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...a.quality].reverse().map((r: Row) => (
+                      <tr key={r.bucket}>
+                        <td>{r.bucket}</td>
+                        <td>{num(r.noise)} dB</td>
+                        <td>{num(r.clipping, 3)} %</td>
+                        <td>{r.carriers}</td>
+                        <td>{r.samples}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
           <div className="cols">
             {Object.keys(a.hist).map((k, i) => (
               <section key={k}>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Expand, Camera, SlidersHorizontal } from "lucide-react";
-import { base, Row, num, t, date, useData } from "./core";
+import { base, Row, num, t, date } from "./core";
 const palettes = [
   [
     [5, 12, 30],
@@ -60,7 +60,14 @@ export function Scope({ c, full }: { c: Row; full: boolean }) {
       s.onmessage = (e) => {
         const r = JSON.parse(e.data);
         if (!r?.db || prefs.current.paused) return;
-        r.time = new Date().toISOString();
+        if (r.source !== c.source || rows.current[0]?.timestamp === r.timestamp)
+          return;
+        if (
+          rows.current[0]?.session !== r.session ||
+          rows.current[0]?.db.length !== r.db.length
+        )
+          rows.current = [];
+        r.time = new Date(r.timestamp * 1000).toISOString();
         rows.current.unshift(r);
         rows.current.length = Math.min(500, rows.current.length);
         n(r.noise);

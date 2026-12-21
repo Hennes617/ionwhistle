@@ -199,8 +199,19 @@ class Receiver:
                                         snr,
                                         hz,
                                     )
-                        self.live = det.live
+                        self.live = (
+                            dict(
+                                det.live,
+                                timestamp=now,
+                                session=self.since,
+                                source=c.source,
+                            )
+                            if det.live
+                            else None
+                        )
                         self.calibration = calibration.update(raw, det)
+                        if blocks % 100 == 0 and self.calibration:
+                            store.record_quality(now, self.calibration)
             except ReplayComplete as exc:
                 self.error = str(exc)
                 finished = True

@@ -1,7 +1,7 @@
 import { message } from "./messages";
 import { useState } from "react";
 import { api, Row, t, num, download, useData } from "./core";
-import { ArrowRight, Radio, Settings2 } from "lucide-react";
+import { ArrowRight, Radio } from "lucide-react";
 const transmitters: Record<number, [string, number, number]> = {
   143050000: ["GRAVES · Dijon, FR", 47.348, 5.5151],
   49970000: ["BRAMS · Dourbes, BE", 50.0972, 4.5847],
@@ -47,7 +47,8 @@ export function Setup({
   done: () => void;
   lang: (s: string) => void;
 }) {
-  const [c, set] = useState(initial),
+  const [seconds, estimate] = useState(60),
+    [c, set] = useState(initial),
     [step, go] = useState(0),
     [err, error] = useState(""),
     [devices, dev] = useState<Row[]>(),
@@ -382,6 +383,33 @@ export function Setup({
         {t("Media budget", "Medienbudget")} {c.limit_mb} MB ·{" "}
         {t("per recorded second, excluding PNG", "je Aufnahmesekunde ohne PNG")}{" "}
         {24 * Number(c.audio) + 96 * Number(c.iq)} kB
+      </p>
+      <label>
+        {t(
+          "Expected recorded seconds per day",
+          "Erwartete Aufnahmesekunden pro Tag",
+        )}
+        <input
+          type="number"
+          min="0"
+          max="86400"
+          value={seconds}
+          onChange={(e) =>
+            estimate(Math.min(86400, Math.max(0, +e.target.value)))
+          }
+        />
+      </label>
+      <p>
+        ≈{" "}
+        {num(
+          (seconds * (24 * Number(c.audio) + 96 * Number(c.iq)) * c.days) /
+            1000,
+        )}{" "}
+        MB · {c.days}{" "}
+        {t(
+          "days of audio and IQ before limits, excluding images and database",
+          "Tage Audio und IQ vor Speichergrenzen, ohne Bilder und Datenbank",
+        )}
       </p>
       {status?.error && <p>{message(status.error)}</p>}
     </>,

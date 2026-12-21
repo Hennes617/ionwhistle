@@ -76,6 +76,10 @@ class Store:
                 """)
             elif version != 4:
                 raise RuntimeError(f"Unknown database version {version}")
+            # Rebuildable receiver telemetry, independent of the event schema.
+            db.execute("""create table if not exists quality(
+                bucket integer primary key, noise real, clipping real,
+                carriers integer, samples integer)""")
             db.execute("pragma journal_mode=wal")
             db.execute(
                 "update sessions set reason='unexpected restart' where reason is null"
@@ -126,6 +130,22 @@ class Store:
                 pass  # checkpoint removed a WAL sidecar
         return size
 
+    def record_quality(self, now, measurements):
+        """Ten-minute bins, mean of block noise medians and peak interference."""
+        self.query(
+            """insert into quality values(?,?,?,?,1)
+            on conflict(bucket) do update set
+            noise=quality.noise+(excluded.noise-quality.noise)/(quality.samples+1),
+            clipping=max(quality.clipping,excluded.clipping),
+            carriers=max(quality.carriers,excluded.carriers), samples=quality.samples+1""",
+            (
+                int(now // 600) * 600,
+                measurements["noise_db"],
+                measurements["clipping_pct"],
+                measurements["carriers"],
+            ),
+        )
+
     def cleanup(self, c, reserve=0):
         with self.db() as db:
             cutoff = time.time() - 86400 * c.days
@@ -133,6 +153,10 @@ class Store:
                 "delete from sessions where end<? and reason is not null", (cutoff,)
             )
             db.execute("delete from decisions where utc<?", (utc(cutoff),))
+            db.execute(
+                "delete from quality where bucket<?",
+                (max(cutoff, time.time() - 366 * 86400),),
+            )
             db.execute(
                 "delete from events where favorite=0 and (utc<? or (classification=? and review is null and utc<?))",
                 (utc(cutoff), SHORT, utc(time.time() - 86400 * c.short_days)),

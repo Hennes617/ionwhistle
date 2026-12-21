@@ -249,3 +249,22 @@ def test_profile_preview_has_no_side_effects(tmp_path):
         assert client.post(BASE + "validate", json=draft).json() == draft
         assert client.get(BASE + "settings").json() == defaults
         assert not client.get(BASE + "status").json()["configured"]
+
+
+def test_quality_bins_and_retention(tmp_path):
+    station = Store(tmp_path / "s.db")
+    store = station.for_source("demo")
+    bucket = int(time.time() // 600) * 600
+    for noise, clipping in [(-70, 0), (-80, 2)]:
+        store.record_quality(
+            bucket, dict(noise_db=noise, clipping_pct=clipping, carriers=2)
+        )
+    store.record_quality(
+        bucket - 400 * 86400, dict(noise_db=-50, clipping_pct=1, carriers=0)
+    )
+    store.cleanup(Settings())
+    assert len(store.query("select * from quality")) == 1
+    assert station.query("select * from quality") == []
+    with TestClient(app.create(tmp_path / "s.db", False)) as client:
+        q = client.get(BASE + "analytics").json()["quality"][0]
+        assert q["noise"] == -75 and q["clipping"] == 2 and q["samples"] == 2
