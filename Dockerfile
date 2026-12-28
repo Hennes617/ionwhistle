@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS ui
+FROM node:26-bookworm-slim AS ui
 WORKDIR /ui
 COPY package.json package-lock.json ./
 RUN npm ci --no-fund --no-audit --ignore-scripts
