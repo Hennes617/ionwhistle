@@ -6,7 +6,7 @@ COPY index.html *.tsx *.ts *.css *.mjs tsconfig.json ./
 COPY public/ public/
 RUN npm run build
 
-FROM python:3.13-slim-trixie AS runtime
+FROM python:3.15-slim-trixie AS runtime
 WORKDIR /app
 LABEL org.opencontainers.image.source="https://github.com/Hennes617/ionwhistle" \
       org.opencontainers.image.licenses="MIT"
